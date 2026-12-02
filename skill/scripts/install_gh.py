@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 API = "https://api.github.com/repos/cli/cli/releases/latest"
+LATEST = "https://github.com/cli/cli/releases/latest"
 UA = "hermes-web-agency/1.0"
 
 
@@ -35,6 +36,35 @@ def download(url: str, dest: Path) -> None:
             if not chunk:
                 break
             fh.write(chunk)
+
+
+def _asset_from_api() -> dict | None:
+    """Release mais recente pela API (traz nome, tamanho e URL do asset)."""
+    req = urllib.request.Request(API, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        release = json.loads(resp.read().decode("utf-8"))
+    for item in release.get("assets", []):
+        name = item.get("name", "")
+        if "windows_amd64" in name and name.endswith(".zip"):
+            return item
+    return None
+
+
+def _asset_from_redirect() -> dict | None:
+    """Release mais recente sem a API: segue /releases/latest e monta a URL do zip."""
+    req = urllib.request.Request(LATEST, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        final = resp.geturl()  # https://github.com/cli/cli/releases/tag/vX.Y.Z
+    tag = final.rstrip("/").rsplit("/", 1)[-1]
+    if not tag.startswith("v"):
+        return None
+    version = tag[1:]
+    name = f"gh_{version}_windows_amd64.zip"
+    return {
+        "name": name,
+        "size": 0,
+        "browser_download_url": f"https://github.com/cli/cli/releases/download/{tag}/{name}",
+    }
 
 
 def main() -> int:
@@ -59,15 +89,15 @@ def main() -> int:
         return 0
 
     print("Consultando a última versão do GitHub CLI...")
-    req = urllib.request.Request(API, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        release = json.loads(resp.read().decode("utf-8"))
-    asset = None
-    for item in release.get("assets", []):
-        name = item.get("name", "")
-        if "windows_amd64" in name and name.endswith(".zip"):
-            asset = item
-            break
+    try:
+        asset = _asset_from_api()
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (403, 429):
+            raise
+        # A API sem token tem limite baixo (60 req/h). O redirect da página de
+        # releases não tem esse limite, então montamos a URL do zip por ele.
+        print("  API limitada; usando o redirect de /releases/latest...")
+        asset = _asset_from_redirect()
     if not asset:
         print("ERRO: não encontrei o pacote windows_amd64 na release.", file=sys.stderr)
         return 1
@@ -95,7 +125,7 @@ def main() -> int:
 
     print(json.dumps({
         "installed": str(exe),
-        "version": release.get("tag_name"),
+        "version": asset["name"].split("_")[1],
         "next": [
             f'"{exe}" auth login --web',
             f'"{exe}" auth setup-git',

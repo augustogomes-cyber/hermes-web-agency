@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://augustogomes-cyber.github.io/hermes-web-agency/sitemap.xml

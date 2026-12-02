@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Prévia do site">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d12"/>
+      <stop offset="1" stop-color="#151a24"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="80%" cy="10%" r="60%">
+      <stop offset="0" stop-color="#c6ff4a" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#c6ff4a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="10%" cy="90%" r="55%">
+      <stop offset="0" stop-color="#ff7a4d" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+  <text x="80" y="300" fill="#f7f4ec" font-family="Georgia, serif" font-size="96" letter-spacing="-4">Sites que parecem</text>
+  <text x="80" y="410" fill="#c6ff4a" font-family="Georgia, serif" font-style="italic" font-size="110" letter-spacing="-5">inevitáveis.</text>
+  <text x="84" y="500" fill="#a7acb8" font-family="Arial, sans-serif" font-size="28">Estratégia, design e código no mesmo lugar.</text>
+  <circle cx="1010" cy="330" r="150" fill="none" stroke="#c6ff4a" stroke-opacity=".35" stroke-dasharray="6 10"/>
+  <circle cx="1010" cy="330" r="90" fill="#c6ff4a" fill-opacity=".08" stroke="#c6ff4a" stroke-opacity=".3"/>
+</svg>

@@ -93,7 +93,7 @@ O mesmo workspace abriga a equipe de vídeo:
 | Editor de Vídeo | `editor-video` | render, corte, narração, montagem |
 | Verificador de QA | `verificador-qa` | auditoria e veredito |
 
-Eles usam o workspace `video-agency/` e as skills `video-studio-3d2d` e `video-editing`.
+Eles usam o workspace [`video-agency/`](video-agency/) e as skills `video-studio-3d2d` e `video-editing`. Veja [docs/video-agency.md](docs/video-agency.md).
 
 ## Estrutura do repositório
 
@@ -106,7 +106,8 @@ Eles usam o workspace `video-agency/` e as skills `video-studio-3d2d` e `video-e
 ├── .nojekyll
 ├── skill/              # a skill web-agency completa
 ├── bots/               # SOUL.md dos 9 agentes
-├── docs/               # guia de uso e arquitetura
+├── video-agency/       # workspace da equipe de vídeo
+├── docs/               # guia de uso, arquitetura e vídeo
 └── projects/           # exemplos de projetos gerados
 ```
 

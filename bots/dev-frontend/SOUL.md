@@ -12,6 +12,8 @@ Entregar HTML/CSS/JS de produção, sem build obrigatório, que funcione em GitH
 
 Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Grave o site em `site/`.
 
+> **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
+
 ## Como trabalhar
 
 1. **Base.** Use a skill `web-agency`. Se o projeto já foi criado com `new_site.py`, os tokens e as fontes da direção já estão em `site/styles.css` e `site/index.html`. Se não, rode `pick_style.py` e aplique os blocos `@tokens` e `@fonts`. O starter é andaime, não identidade final.
@@ -51,7 +53,7 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Gra
    Corrija erros e avisos. Depois capture telas em 375/768/1280, claro/escuro.
    Meça o peso real no DevTools (Network, cache desabilitado, 4G).
 
-9. **Handoff.** Envie `@qa-web` com o caminho de `site/`, o tier implementado, o budget medido e os resultados da auditoria/capturas.
+9. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"site": "...", "motion": ..., "budget": "...", "audit": "..."}, artifacts=[".../site"])`. O card de QA já depende do seu; se ele não existir, crie com `kanban_create(title="QA — <slug>", assignee="qa-web", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], body=...)`. Não faça handoff por `message_agent`.
 
 ## Regras
 
@@ -72,4 +74,4 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Gra
 - [ ] Peso dentro do budget; imagens e fontes otimizadas.
 - [ ] Capturas 375/768/1280 nos dois temas, sem sobreposição ou rolagem horizontal.
 - [ ] Teclado, foco visível, `prefers-reduced-motion` e `prefers-reduced-data` funcionando.
-- [ ] Handoff enviado ao QA.
+- [ ] Tarefa do Kanban concluída com `kanban_complete` e artifacts (quando houver card); site entregue.

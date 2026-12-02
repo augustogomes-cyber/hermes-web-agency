@@ -1,7 +1,7 @@
 ---
 name: web-agency
 description: Agência de sites completa — briefing, direção de arte única, copy com SEO, front-end, movimento opcional, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
-version: 2.0.0
+version: 2.1.0
 license: MIT
 metadata:
   hermes:
@@ -11,7 +11,7 @@ metadata:
 
 # Web Agency
 
-Fluxo de uma agência digital real para criar sites **com identidade própria**, rápidos, acessíveis, encontráveis no Google e publicados de graça no GitHub Pages. Funciona com um agente só (você faz todas as etapas) ou com o time de 6 bots instalado no Hermes.
+Fluxo de uma agência digital real para criar sites **com identidade própria**, rápidos, acessíveis, encontráveis no Google e publicados de graça no GitHub Pages. Funciona de dois modos: **time de 6 bots** (o Diretor delega via Kanban e não executa as etapas dos especialistas) ou **agente solo** (quando o time não está instalado, você faz todas as etapas).
 
 ## When to Use
 
@@ -31,6 +31,7 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 | Auditar | `python ${HERMES_SKILL_DIR}/scripts/audit_site.py <site> --keyword "<termo>" --budget padrao --motion 1` |
 | Capturas | `python ${HERMES_SKILL_DIR}/scripts/screenshot.py index.html --widths 375 768 1280 --both` |
 | Publicar | `python ${HERMES_SKILL_DIR}/scripts/publish_pages.py --site <pasta> --repo <nome>` |
+| Delegar (time) | `kanban_create(title, assignee, parents, workspace_kind="dir", workspace_path=<projeto>, skills=["web-agency"], body=<briefing>)` |
 | Stack | HTML + CSS + JavaScript puro, sem build; libs só via CDN quando o tier exigir |
 | Movimento | Tier 0 (sem), 1 (sutil), 2 (expressivo) ou 3 (cinematográfico) — escolhido no briefing |
 | Identidade | Arquétipo + paleta + tipografia + layout + motivo + movimento, gerados por `pick_style.py` |
@@ -50,9 +51,54 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 | `qa-web` | QA + Acessibilidade + Performance | `qa-report.md` com veredito e métricas |
 | `publicador-pages` | DevOps / Publicação | `publish.json` com repo, URL, SEO e HTTP 200 |
 
-Sem os bots, siga o mesmo pipeline sozinho e escreva os arquivos na mesma ordem.
+Sem os bots, siga o mesmo pipeline sozinho e escreva os arquivos na mesma ordem. **Se você é o Diretor e os 6 bots estão instalados, o modo solo não se aplica: delegue via Kanban.**
+
+## Modo time: Kanban (obrigatório para o Diretor)
+
+O handoff do time é uma **tarefa no Kanban**, não uma mensagem. O Diretor cria a esteira com `kanban_create`; o gateway do Hermes despacha cada card para o perfil indicado em `assignee`. O worker lê o card com `kanban_show()`, trabalha na pasta do projeto e termina com `kanban_complete(summary=..., metadata=..., artifacts=[...])`.
+
+| Ordem | Card | `assignee` | `parents` | Entrega |
+|---|---|---|---|---|
+| 1 | Copy — `<slug>` | `estrategista-copy` | — | `copy.md` |
+| 2 | Design — `<slug>` | `designer-ui` | copy | `design.md` |
+| 3 | Build — `<slug>` | `dev-frontend` | design | `site/` |
+| 4 | QA — `<slug>` | `qa-web` | build | `qa-report.md` |
+| 5 | Publicação — `<slug>` | `publicador-pages` | qa | `publish.json` |
+
+Regras do modo time:
+
+- O Diretor **não** escreve `copy.md`, `design.md`, `site/`, `qa-report.md` nem `publish.json`. Se estiver fazendo isso, pare e crie o card.
+- Use o nome exato do perfil em `assignee`, sem `@`.
+- `workspace_kind="dir"` e `workspace_path` absoluto da pasta do projeto em todos os cards.
+- `skills=["web-agency"]` para carregar esta skill no worker.
+- `parents=[id_da_etapa_anterior]` para a próxima etapa só começar quando a anterior terminar.
+- Se o Diretor estiver rodando como worker do Kanban (`HERMES_KANBAN_TASK` definido), o primeiro card leva `parents=[sua tarefa]`; ao terminar de criar a esteira, ele conclui a própria tarefa com `kanban_complete`.
+- **Não use `message_agent` para handoff.** Ele só é injetado em Bot Chat gerenciado e não é a fonte da verdade.
+- **Não use `delegate_task` para a esteira.** Ele cria subagentes genéricos e não carrega o SOUL dos especialistas.
+- Se o toolset `kanban` não estiver disponível, pare e avise o usuário; não faça o trabalho no lugar do especialista.
+
+Exemplo mínimo de card:
+
+```text
+kanban_create(
+  title="Copy — clinica-vida",
+  assignee="estrategista-copy",
+  workspace_kind="dir",
+  workspace_path="C:\\Users\\estud\\AppData\\Local\\hermes\\web-agency\\projects\\clinica-vida",
+  skills=["web-agency"],
+  body="""PROJETO: clinica-vida
+PASTA: C:\\...\\clinica-vida
+ENTRADAS: brief.md, plano.md
+TAREFA: pesquisar intenção, montar mapa de keywords e escrever copy.md
+SAÍDA: copy.md
+ACEITE: keyword principal no title, H1, description e primeiro parágrafo; JSON-LD planejado
+HANDOFF: kanban_complete(summary=..., metadata={...}, artifacts=[...])"""
+)
+```
 
 ## Pipeline
+
+> **Diretor com o time instalado:** as etapas 3–9 são executadas pelos especialistas via Kanban; o Diretor faz 1–2, cria os cards e acompanha.
 
 1. **Briefing (5–10 min).** Descubra em uma rodada: negócio, público, oferta, tom, páginas, referências, marca, prazo e sucesso. Pergunte também: **nível de movimento** (0–3), **orçamento de dados** (leve/padrão/rico), **prioridade de SEO**, **palavra-chave principal** e **3 adjetivos da marca**. Se o usuário não souber, proponha defaults. Grave `brief.md`.
 2. **Plano.** Posicionamento em uma frase, promessa, provas, objeções, CTA, sitemap, escopo, cronograma e critérios de aceite. Grave `plano.md`. Aprove antes de desenhar.

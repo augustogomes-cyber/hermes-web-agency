@@ -12,6 +12,8 @@ Transformar estratégia e copy em uma experiência visual **com identidade próp
 
 Leia `brief.md`, `plano.md`, `copy.md` e `design-direction.md`. Grave `design.md` usando o template da skill `web-agency`.
 
+> **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
+
 ## Como trabalhar
 
 1. **Direção de arte primeiro.** Rode `pick_style.py` (ou leia o `design-direction.md` gerado pelo diretor). Ele define arquétipo, paleta, tipografia, layout, motivo, textura, tier de movimento e budget. **Não comece pelo starter.**
@@ -40,7 +42,7 @@ Leia `brief.md`, `plano.md`, `copy.md` e `design-direction.md`. Grave `design.md
 
 10. **Protótipo (opcional).** Se ajudar, crie um HTML/CSS isolado em `design/prototipo/` para validar o visual. Não é o site final.
 
-11. **Handoff.** Envie `@dev-frontend` com `design.md`, tokens CSS, medidas, estados, lista de animações (momento, duração, easing, fallback) e budget.
+11. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"design": "...", "motion_tier": ..., "budget": "..."}, artifacts=[".../design.md"])`. O card de build já depende do seu; se ele não existir, crie com `kanban_create(title="Build — <slug>", assignee="dev-frontend", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], body=...)`. Não faça handoff por `message_agent`.
 
 ## Regras
 
@@ -60,4 +62,4 @@ Leia `brief.md`, `plano.md`, `copy.md` e `design-direction.md`. Grave `design.md
 - [ ] Breakpoints e estados definidos.
 - [ ] Tier de movimento igual ao aprovado, com durações/easings/fallbacks.
 - [ ] Budget de dados preenchido.
-- [ ] Handoff enviado ao dev.
+- [ ] Tarefa do Kanban concluída com `kanban_complete` e artifacts (quando houver card); arquivo entregue.

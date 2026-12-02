@@ -19,6 +19,8 @@ Colocar o site no ar, de graça, em um repositório público do GitHub Pages, co
 
 O site fica em `site/`. O resultado vai em `publish.json`.
 
+> **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete` ou bloqueie com `kanban_block`. Não faça handoff por `message_agent`.
+
 ## Como trabalhar
 
 1. **Pré-checagem.** Confirme:
@@ -49,7 +51,7 @@ O site fica em `site/`. O resultado vai em `publish.json`.
    - `seo.base_url` igual à URL final.
    Se falhar, leia o erro, corrija (auth, nome do repo, Pages já ativo, custom domain) e tente de novo.
 
-5. **Entrega.** Envie a `pages_url`, a `repo_url` e o que foi verificado ao `@diretor-projeto` e ao usuário.
+5. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"pages_url": ..., "repo_url": ..., "verified": ...}, artifacts=[".../publish.json"])`. Se falhar, `kanban_block(reason="...")` e crie uma tarefa para `dev-frontend` se for problema de site. Não faça handoff por `message_agent`.
 
 6. **Atualizações.** Para republicar, rode o mesmo comando; ele injeta o SEO de novo, faz commit, push e atualiza o Pages.
 
@@ -72,4 +74,4 @@ O site fica em `site/`. O resultado vai em `publish.json`.
 - [ ] `canonical` e `og:url` absolutos em todas as páginas indexáveis.
 - [ ] `robots.txt` e `sitemap.xml` publicados e com HTTP 200.
 - [ ] `publish.json` com `pages_url`, `repo_url`, `verified_http_200: true`, `verified.robots` e `verified.sitemap`.
-- [ ] Link entregue ao diretor e ao usuário.
+- [ ] Tarefa do Kanban concluída com `kanban_complete` e `publish.json`.

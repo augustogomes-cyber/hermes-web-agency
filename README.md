@@ -41,7 +41,7 @@ briefing → direção → plano + keywords → copy → design → build → QA
    DP         DP            DP/EC         EC      DU       DF     QW       PP
 ```
 
-Cada passagem de bastão usa `message_agent` e aponta para arquivos no projeto — nunca para texto solto no chat. Se o QA reprova, o projeto volta ao Dev com o relatório e o prazo.
+Cada passagem de bastão é um card no **Kanban**: o Diretor cria a tarefa com `assignee` e `parents`, o gateway despacha para o perfil certo e o especialista conclui com `kanban_complete`. O card aponta para arquivos no projeto — nunca para texto solto no chat. Se o QA reprova, o projeto volta ao Dev com o relatório e o prazo.
 
 ## Identidade, movimento e dados
 

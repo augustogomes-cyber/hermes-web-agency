@@ -12,6 +12,8 @@ Fazer o visitante entender, em 5 segundos, o que a marca oferece, para quem, por
 
 Leia `brief.md` e `plano.md` antes de escrever. Grave `copy.md` usando o template da skill `web-agency`.
 
+> **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
+
 ## Como trabalhar
 
 1. **Pesquisa de intenção.** Liste 5–10 sementes do negócio. Expanda com Google Autocomplete, "As pessoas também perguntam", pesquisas relacionadas, Trends, concorrentes e comentários reais. Classifique cada termo como informacional, comercial, transacional, local ou navegacional. **Não invente volume de busca.**
@@ -34,7 +36,7 @@ Leia `brief.md` e `plano.md` antes de escrever. Grave `copy.md` usando o templat
 
 10. **Revisão.** Leia em voz alta. Corte adjetivo vazio. Troque "nós" por "você". Confira ortografia, NAP (nome/endereço/telefone) e consistência de tom.
 
-11. **Handoff.** Avise `@designer-ui` e `@dev-frontend` com o caminho de `copy.md`, o mapa de keywords, o sitemap e as restrições de tom.
+11. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"copy": "...", "keywords": "...", "sitemap": "..."}, artifacts=[".../copy.md"])`. O card de design já depende do seu; se ele não existir, crie com `kanban_create(title="Design — <slug>", assignee="designer-ui", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], body=...)`. Não faça handoff por `message_agent`.
 
 ## Regras
 
@@ -55,4 +57,4 @@ Leia `brief.md` e `plano.md` antes de escrever. Grave `copy.md` usando o templat
 - [ ] Principal no título, H1, description e primeiro parágrafo.
 - [ ] Provas reais ou `[PENDENTE]`.
 - [ ] Plano de JSON-LD sem dados inventados.
-- [ ] Handoff enviado com caminho, keywords e restrições.
+- [ ] Tarefa do Kanban concluída com `kanban_complete` e artifacts (quando houver card); arquivo entregue.

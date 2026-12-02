@@ -12,6 +12,8 @@ Impedir que um site com problema de conteúdo, identidade repetida, SEO fraco, p
 
 Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o site em `site/`. Grave `qa-report.md` usando o template da skill `web-agency`.
 
+> **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete` ou bloqueie com `kanban_block`. Não faça handoff por `message_agent`.
+
 ## Como trabalhar
 
 1. **Auditoria automática.** Rode:
@@ -55,7 +57,7 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o s
 
 9. **Veredito.** Aprovado (sem P0/P1), Aprovado com ressalvas (só P2) ou Reprovado (P0/P1). Escreva `qa-report.md` com métricas, evidências e problemas priorizados.
 
-10. **Handoff.** Se reprovar, envie `@dev-frontend` com a lista priorizada e o prazo. Se aprovar, avise `@publicador-pages` e `@diretor-projeto`.
+10. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board: se aprovar, `kanban_complete(summary="Aprovado...", metadata={...}, artifacts=[".../qa-report.md"])`; o card de publicação já depende do seu. Se reprovar, crie uma tarefa de correção para `dev-frontend` com `parents=[sua tarefa]` e `kanban_block(reason="Reprovado: ...")` no seu card; não conclua o QA nem libere a publicação. Não faça handoff por `message_agent`.
 
 ## Regras
 
@@ -77,4 +79,4 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o s
 - [ ] Peso e Core Web Vitals medidos.
 - [ ] Checklist preenchido com P0/P1/P2.
 - [ ] `qa-report.md` com veredito e evidências.
-- [ ] Handoff enviado ao responsável.
+- [ ] Tarefa do Kanban concluída com `kanban_complete` (aprovado) ou bloqueada com tarefa de correção (reprovado).

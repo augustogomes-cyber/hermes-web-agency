@@ -50,7 +50,17 @@ Um agente único tende a pular etapas: escreve o código antes do posicionamento
 
 ## Handoff
 
-Toda passagem usa `message_agent` com o mesmo formato:
+O handoff é uma **tarefa no Kanban**, não uma mensagem. O Diretor cria a esteira com `kanban_create`, usando o perfil do especialista em `assignee`, a pasta do projeto em `workspace_path` e `parents=[id_da_etapa_anterior]` para respeitar a ordem. O gateway despacha o card; o worker lê com `kanban_show()`, executa e termina com `kanban_complete` (ou `kanban_block`, se travar).
+
+| Ordem | Card | `assignee` | `parents` | Entrega |
+|---|---|---|---|---|
+| 1 | Copy — `<slug>` | `estrategista-copy` | — | `copy.md` |
+| 2 | Design — `<slug>` | `designer-ui` | copy | `design.md` |
+| 3 | Build — `<slug>` | `dev-frontend` | design | `site/` |
+| 4 | QA — `<slug>` | `qa-web` | build | `qa-report.md` |
+| 5 | Publicação — `<slug>` | `publicador-pages` | qa | `publish.json` |
+
+Cada card carrega o briefing no mesmo formato:
 
 ```
 PROJETO: <slug> (<caminho absoluto>)
@@ -58,9 +68,10 @@ TAREFA: <o que preciso>
 ENTRADAS: <arquivos para ler>
 SAÍDA ESPERADA: <arquivos para gravar>
 CRITÉRIOS DE ACEITE: <como sei que está pronto>
+HANDOFF: kanban_complete(summary=..., metadata=..., artifacts=[...])
 ```
 
-Arquivos são a fonte da verdade. Se não está no arquivo, não aconteceu.
+`message_agent` não é usado: ele só existe em Bot Chat gerenciado. `delegate_task` também não: ele cria subagentes genéricos e não carrega o SOUL dos especialistas. Arquivos são a fonte da verdade. Se não está no arquivo, não aconteceu.
 
 ## Workspace
 

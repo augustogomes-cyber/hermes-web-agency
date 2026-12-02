@@ -1,23 +1,24 @@
 ---
 name: web-agency
-description: Agência de sites completa — briefing, copy, design, front-end, QA e publicação grátis no GitHub Pages.
-version: 1.0.0
+description: Agência de sites completa — briefing, direção de arte única, copy com SEO, front-end, movimento opcional, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
+version: 2.0.0
 license: MIT
 metadata:
   hermes:
-    tags: [web, sites, design, frontend, animacoes, github-pages, agencia]
+    tags: [web, sites, design, frontend, animacoes, seo, performance, github-pages, agencia]
     related_skills: [css-builder, popular-web-designs, claude-design, github]
 ---
 
 # Web Agency
 
-Fluxo de uma agência digital real para criar sites bonitos, rápidos e acessíveis e publicá-los de graça no GitHub Pages. Funciona com um agente só (você faz todas as etapas) ou com o time de 6 bots instalado no Hermes.
+Fluxo de uma agência digital real para criar sites **com identidade própria**, rápidos, acessíveis, encontráveis no Google e publicados de graça no GitHub Pages. Funciona com um agente só (você faz todas as etapas) ou com o time de 6 bots instalado no Hermes.
 
 ## When to Use
 
 - O usuário pede um site, landing page, portfólio, página de vendas, site institucional ou redesign.
 - O usuário quer publicar um site grátis, com repositório público e link no GitHub Pages.
 - O usuário pede para "ficar igual" a um site bonito, com animações ou com cara de agência.
+- O usuário reclama que os sites estão parecidos, sem personalidade, sem SEO ou pesados.
 - Não use para aplicativo com login, banco de dados, pagamento ou backend: GitHub Pages é só estático. Nesse caso, explique e proponha outra hospedagem.
 
 ## Quick Reference
@@ -25,53 +26,61 @@ Fluxo de uma agência digital real para criar sites bonitos, rápidos e acessív
 | Item | Padrão |
 |---|---|
 | Pasta de trabalho | `%LOCALAPPDATA%\hermes\web-agency\projects\<slug>\` |
-| Criar projeto | `python ${HERMES_SKILL_DIR}/scripts/new_site.py --name <slug> --title "<Nome>"` |
-| Auditar | `python ${HERMES_SKILL_DIR}/scripts/audit_site.py <pasta-do-site>` |
+| Criar projeto | `python ${HERMES_SKILL_DIR}/scripts/new_site.py --name <slug> --title "<Nome>" --keyword "<termo>"` |
+| Direção de arte | `python ${HERMES_SKILL_DIR}/scripts/pick_style.py <slug> --write design-direction.md` |
+| Auditar | `python ${HERMES_SKILL_DIR}/scripts/audit_site.py <site> --keyword "<termo>" --budget padrao --motion 1` |
 | Capturas | `python ${HERMES_SKILL_DIR}/scripts/screenshot.py index.html --widths 375 768 1280 --both` |
 | Publicar | `python ${HERMES_SKILL_DIR}/scripts/publish_pages.py --site <pasta> --repo <nome>` |
-| Stack | HTML + CSS + JavaScript puro, sem build; libs só via CDN quando necessário |
-| Animações | CSS scroll-driven + View Transitions; Motion/GSAP/Anime/Lenis/Three via CDN |
-| Conteúdo | Português do Brasil, copy específica, sem frase genérica de IA |
-| Publicação | Repositório público + GitHub Pages (fonte: branch `main`, pasta `/`) |
+| Stack | HTML + CSS + JavaScript puro, sem build; libs só via CDN quando o tier exigir |
+| Movimento | Tier 0 (sem), 1 (sutil), 2 (expressivo) ou 3 (cinematográfico) — escolhido no briefing |
+| Identidade | Arquétipo + paleta + tipografia + layout + motivo + movimento, gerados por `pick_style.py` |
+| SEO | Pesquisa de intenção, mapa de keywords, on-page, JSON-LD, sitemap/robots |
+| Dados | Budget leve (≤700 KB), padrão (≤1,8 MB) ou rico (≤4 MB) |
+| Conteúdo | Português do Brasil, copy específica, sem prova inventada |
+| Publicação | Repositório público + GitHub Pages (branch `main`, pasta `/`) |
 
 ## O time (quando os 6 bots estão instalados)
 
 | Bot | Papel | Entrega |
 |---|---|---|
 | `diretor-projeto` | Diretor de Projeto | `brief.md`, `plano.md`, sitemap, prazos, aprovação final |
-| `estrategista-copy` | Estrategista + Copywriter | `copy.md` com posicionamento, SEO e textos por página |
-| `designer-ui` | Designer UI/UX + Motion | `design.md` com tokens, layout, componentes e coreografia |
-| `dev-frontend` | Desenvolvedor Front-end | site em `site/` (HTML/CSS/JS) |
-| `qa-web` | QA + Acessibilidade + Performance | `qa-report.md` com veredito |
-| `publicador-pages` | DevOps / Publicação | `publish.json` com repo e URL ao vivo |
+| `estrategista-copy` | Estrategista + Copywriter | `copy.md` com posicionamento, mapa de keywords, SEO e textos |
+| `designer-ui` | Designer UI/UX + Motion | `design-direction.md` + `design.md` com tokens, layout, movimento e budget |
+| `dev-frontend` | Desenvolvedor Front-end | site em `site/` (HTML/CSS/JS) com SEO e performance implementados |
+| `qa-web` | QA + Acessibilidade + Performance | `qa-report.md` com veredito e métricas |
+| `publicador-pages` | DevOps / Publicação | `publish.json` com repo, URL, SEO e HTTP 200 |
 
 Sem os bots, siga o mesmo pipeline sozinho e escreva os arquivos na mesma ordem.
 
 ## Pipeline
 
-1. **Briefing (5–10 min).** Descubra em uma rodada: negócio, público, oferta, tom, páginas, referências, cores/fontes da marca, prazo e o que conta como sucesso. Se o usuário não souber, proponha 2–3 direções e peça para escolher. Grave `brief.md`.
-2. **Estratégia.** Defina posicionamento em uma frase, promessa principal, provas, objeções, CTA e sitemap. Grave `plano.md`. Aprove com o usuário antes de desenhar.
-3. **Copy.** Escreva o texto real de cada seção antes do layout. Título, subtítulo, benefícios, provas, FAQ e CTA. Inclua `title`, `description`, OG e palavras-chave. Grave `copy.md`.
-4. **Design.** Escolha um conceito (não um template). Defina paleta em OKLCH, escala tipográfica, espaçamento, grid, componentes e a coreografia de movimento. Grave `design.md` e os tokens.
-5. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base de CSS e `popular-web-designs` para vocabulário visual. Grave o site em `site/`.
-6. **QA.** Rode `audit_site.py`, capture telas em 375/768/1280 nos dois temas, teste teclado, contraste, links e performance. Corrija e repita. Grave `qa-report.md`.
-7. **Publicação.** Rode `publish_pages.py`. Confirme o HTTP 200 e o link ao vivo. Grave `publish.json`.
-8. **Pós-entrega.** Entregue ao usuário: link, repositório, o que foi verificado, o que não foi, como editar e como republicar.
+1. **Briefing (5–10 min).** Descubra em uma rodada: negócio, público, oferta, tom, páginas, referências, marca, prazo e sucesso. Pergunte também: **nível de movimento** (0–3), **orçamento de dados** (leve/padrão/rico), **prioridade de SEO**, **palavra-chave principal** e **3 adjetivos da marca**. Se o usuário não souber, proponha defaults. Grave `brief.md`.
+2. **Plano.** Posicionamento em uma frase, promessa, provas, objeções, CTA, sitemap, escopo, cronograma e critérios de aceite. Grave `plano.md`. Aprove antes de desenhar.
+3. **Pesquisa e copy.** Expanda palavras-chave por intenção (informacional, comercial, transacional, local), monte o mapa de keywords por página, escreva o texto real e o plano de dados estruturados. Grave `copy.md`. Veja `references/seo-content.md`.
+4. **Direção de arte.** Rode `pick_style.py` para gerar uma direção única (arquétipo, paleta, tipografia, layout, motivo, textura, tier de movimento e budget). Gere 2–3 opções quando o cliente estiver aberto; escolha uma e registre em `design-direction.md` + `design.md`. Veja `references/art-direction.md`.
+5. **Design.** Refine a direção: tokens OKLCH, escala tipográfica, grid, componentes, estados, coreografia de movimento e orçamento de dados. Se o tier for 0, **não invente animação**. Grave `design.md`.
+6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. Implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`.
+7. **Hardening.** Rode `audit_site.py --keyword ... --budget ... --motion ...`. Corrija erros e avisos de SEO, performance, acessibilidade e movimento. Meça o peso real. Veja `references/performance-data.md`.
+8. **QA.** Capturas em 375/768/1280 nos dois temas, teclado, contraste, links, formulário, Lighthouse mobile, redução de movimento e de dados. Grave `qa-report.md` com veredito e métricas.
+9. **Publicação.** Rode `publish_pages.py`. Ele injeta `canonical`/`og:url`, gera `robots.txt` e `sitemap.xml` com a URL final, ativa o Pages e confirma HTTP 200. Grave `publish.json`.
+10. **Pós-entrega.** Entregue: link, repositório, o que foi verificado, o que não foi, como editar, como republicar e como medir SEO. Seja direto.
 
 ## Estrutura de um projeto
 
 ```
 projects/<slug>/
-  brief.md          # o pedido, público, oferta, restrições
-  plano.md          # posicionamento, sitemap, escopo, critérios de aceite
-  copy.md           # texto real de cada seção + SEO
-  design.md         # conceito, tokens, componentes, movimento
+  brief.md              # pedido, público, oferta, movimento, dados, SEO
+  plano.md              # posicionamento, sitemap, escopo, critérios
+  copy.md               # mapa de keywords + texto real + schema
+  design-direction.md   # direção gerada (arquétipo, paleta, tipo, motion)
+  design.md             # decisões refinadas, tokens, budget
   site/
     index.html
     styles.css
     script.js
-    assets/         # imagens otimizadas, fontes locais, ícones
-    .nojekyll       # impede o Jekyll de ignorar arquivos com _
+    assets/             # imagens otimizadas, fontes locais, ícones
+    .nojekyll           # impede o Jekyll de ignorar arquivos com _
+    404.html            # opcional, recomendado
   qa-report.md
   publish.json
 ```
@@ -79,29 +88,47 @@ projects/<slug>/
 ## Stack 100% grátis
 
 - **Base:** HTML5, CSS moderno (`@layer`, `clamp`, grid, container queries) e JavaScript puro.
-- **Animações:** CSS scroll-driven animations, View Transitions API, Motion (MIT), Anime.js (MIT), Lenis (MIT), Three.js (MIT), GSAP (licença padrão sem cobrança).
-- **Fontes:** Google Fonts, Fontshare, fontes variáveis; sempre `font-display: swap`.
-- **Imagens:** Unsplash, Pexels, Pixabay, Openverse; comprima com Squoosh.
+- **Animações:** CSS transitions/scroll-driven, View Transitions; Motion/Anime/GSAP/Lenis/Three via CDN só no tier que justificar.
+- **Fontes:** Google Fonts, Fontshare, fontes variáveis; sempre `font-display: swap`, no máximo 2 famílias.
+- **Imagens:** Unsplash, Pexels, Pixabay, Openverse; comprima com Squoosh/cwebp/avifenc.
 - **Ícones:** Lucide, Phosphor, Heroicons, Tabler (todos livres).
 - **Ilustrações:** unDraw, Storyset, Open Peeps, SVGRepo.
-- **Cores:** Coolors, Realtime Colors, OKLCH; confira contraste no WebAIM.
+- **Cores:** Coolors, Realtime Colors, OKLCH; contraste no WebAIM.
 - **Publicação:** GitHub Pages (repositório público).
 - **Formulário:** Formspree/Web3Forms (free tier) ou `mailto:` como reserva.
 - **Analytics:** GoatCounter, Umami ou Cloudflare Web Analytics.
+- **SEO:** Google Search Console, Bing Webmaster Tools, Schema Markup Validator, Rich Results Test.
 - **Qualidade:** Lighthouse, PageSpeed Insights, WAVE, axe DevTools, Can I Use.
 
 Detalhes e links em `references/free-resources.md`.
 
+## Referências
+
+| Arquivo | Use para |
+|---|---|
+| `references/art-direction.md` | Não repetir identidade; 12 arquétipos; eixos de personalização |
+| `references/motion-tiers.md` | Escolher e implementar tier 0–3; reduced-motion/data |
+| `references/seo-content.md` | Pesquisa de keywords, on-page, JSON-LD, SEO local |
+| `references/performance-data.md` | Budgets, imagens, fontes, JS, economia de dados |
+| `references/design-principles.md` | Hierarquia, tipografia, cor, espaço |
+| `references/animation-playbook.md` | Receitas de animação |
+| `references/inspiration-and-trends.md` | Vocabulário visual |
+| `references/free-resources.md` | Links e licenças |
+| `references/github-pages.md` | Limites, caminhos, domínio |
+| `references/qa-checklist.md` | Checklist P0/P1/P2 |
+
 ## Regras de ouro
 
-- **Um conceito forte vale mais que dez efeitos.** Escolha uma ideia visual e execute com precisão.
+- **Identidade é decisão, não default.** O starter é andaime. Rode `pick_style.py` e registre a direção.
+- **Não repita o último site.** Compare com os 3 projetos anteriores; mude pelo menos 4 eixos.
+- **Movimento é opção.** Tier 0 é uma escolha válida e muitas vezes a melhor. Nunca anime por hábito.
 - **Conteúdo antes de layout.** Sem copy real, o site vira template vazio.
-- **Tipografia e espaço fazem 80% da beleza.** Invista na escala, no ritmo e no respiro.
-- **Movimento com propósito.** Anime entrada, foco e feedback; nunca tudo ao mesmo tempo.
-- **Acessibilidade não é opcional.** Contraste AA, foco visível, teclado, `alt`, `prefers-reduced-motion`.
-- **Performance é design.** Imagem otimizada, fonte com `swap`, JS mínimo, LCP < 2,5 s.
-- **Nada de placeholders na entrega.** Nada de "Lorem ipsum", link quebrado ou botão sem ação.
+- **SEO começa na intenção.** Uma página, uma intenção; keyword no título, H1 e primeiro parágrafo, sem stuffing.
+- **Performance é design.** Budget definido antes do build; imagem, fonte e JS pesam.
+- **Acessibilidade não é opcional.** Contraste AA, foco visível, teclado, `alt`, `prefers-reduced-motion`, `prefers-reduced-data`.
+- **Nada de placeholders na entrega.** Nada de "Lorem ipsum", link quebrado, botão sem ação ou prova inventada.
 - **Nunca copie assets de outro site.** Inspire-se em princípios; escreva o seu código.
+- **Meça.** Sem Lighthouse, audit e HTTP 200, não está pronto.
 
 ## Pitfalls
 
@@ -112,18 +139,28 @@ Detalhes e links em `references/free-resources.md`.
 - **Deploy não é instantâneo.** O primeiro build leva de segundos a poucos minutos; verifique com `GET /repos/{owner}/{repo}/pages`.
 - **Fonte proprietária sem licença.** Use Google Fonts/Fontshare ou hospede a fonte com licença.
 - **Animação que ignora `prefers-reduced-motion`.** Sempre ofereça a versão sem movimento.
+- **Vídeo/WebGL que ignora `prefers-reduced-data`.** Ofereça poster/estático.
 - **Contraste "bonito" mas ilegível.** Texto normal precisa de 4,5:1; texto grande, 3:1.
 - **Excesso de bibliotecas.** Cada CDN é uma dependência; prefira CSS nativo e uma lib no máximo.
+- **Título e description iguais em todas as páginas.** Cada página tem sua intenção.
+- **JSON-LD com avaliação inventada.** Não invente `aggregateRating`.
+- **Budget estourado no hero.** O hero não pode consumir mais de 40% das imagens.
+- **Fonte com 6 pesos.** No máximo 2 famílias e 3–4 pesos.
 
 ## Verification
 
-- [ ] `brief.md`, `plano.md`, `copy.md`, `design.md`, `site/` e `qa-report.md` existem
-- [ ] `audit_site.py` sem erros; avisos corrigidos ou justificados
+- [ ] `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md`, `site/` e `qa-report.md` existem
+- [ ] Direção de arte única: arquétipo, paleta, tipografia, layout e motivo não repetem o último projeto
+- [ ] Tier de movimento declarado no `<html data-motion="...">` e implementado exatamente
+- [ ] `audit_site.py --keyword ... --budget ... --motion ...` sem erros; avisos corrigidos ou justificados
 - [ ] Capturas em 375, 768 e 1280 px, claro e escuro, analisadas
 - [ ] Teclado: Tab percorre tudo, foco visível, ordem lógica
-- [ ] `prefers-reduced-motion` respeitado; sem rolagem horizontal
+- [ ] `prefers-reduced-motion` e `prefers-reduced-data` respeitados; sem rolagem horizontal
 - [ ] Links internos e externos funcionando; formulário com ação real ou aviso claro
-- [ ] `title`, `description`, OG, favicon e `lang="pt-BR"` presentes
-- [ ] Lighthouse mobile: Performance e Acessibilidade ≥ 90 (ou justificativa)
+- [ ] `title`, `description`, `canonical`, OG, Twitter Card, favicon e `lang="pt-BR"` presentes
+- [ ] Mapa de keywords aplicado; sem stuffing; JSON-LD válido quando aplicável
+- [ ] `robots.txt` e `sitemap.xml` publicados com a URL final
+- [ ] Peso dentro do budget; LCP < 2,5 s; CLS < 0,1; INP < 200 ms
+- [ ] Lighthouse mobile: Performance, Acessibilidade, SEO ≥ 90 (ou justificativa)
 - [ ] `publish_pages.py` retornou `pages_url` e a URL respondeu HTTP 200
 - [ ] Usuário recebeu link do site, link do repositório e instruções de edição

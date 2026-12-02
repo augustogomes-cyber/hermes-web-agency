@@ -1,69 +1,95 @@
+/* Starter da Hermes Web Agency — comportamento por tier de movimento.
+   O site funciona sem este arquivo; ele só adiciona conforto e navegação. */
 (() => {
-  "use strict";
+  const root = document.documentElement;
+  root.classList.add("js");
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const tier = Number(root.dataset.motion || 1);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedData =
+    window.matchMedia("(prefers-reduced-data: reduce)").matches ||
+    navigator.connection?.saveData === true;
 
-  // Revela seções ao entrar na tela
-  const revealItems = document.querySelectorAll(".reveal");
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    revealItems.forEach((el) => el.classList.add("is-visible"));
-  } else {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-    revealItems.forEach((el) => observer.observe(el));
+  /* ---------- menu mobile ---------- */
+  const toggle = document.querySelector("[data-menu]");
+  const nav = document.querySelector("[data-nav]");
+
+  if (toggle && nav) {
+    const setOpen = (open) => {
+      nav.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    nav.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setOpen(false);
+    });
+
+    const desktop = window.matchMedia("(min-width: 44.01rem)");
+    desktop.addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
+    });
   }
 
-  // Barra de progresso da rolagem
+  /* ---------- ano no rodapé ---------- */
+  const year = document.getElementById("ano");
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ---------- reveal por tier ---------- */
+  const items = document.querySelectorAll(".reveal");
+
+  if (tier >= 1 && !reducedMotion && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+    );
+    items.forEach((item) => observer.observe(item));
+  } else {
+    items.forEach((item) => item.classList.add("is-visible"));
+  }
+
+  /* ---------- barra de progresso (fallback sem scroll-driven) ---------- */
   const progress = document.querySelector(".scroll-progress span");
-  if (progress) {
-    let ticking = false;
+  const supportsScrollTimeline = CSS.supports?.("animation-timeline: scroll()");
+
+  if (tier >= 2 && progress && !reducedMotion && !supportsScrollTimeline) {
+    let frame = 0;
     const update = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - doc.clientHeight;
-      const value = max > 0 ? (doc.scrollTop / max) * 100 : 0;
-      progress.style.inlineSize = `${Math.min(100, Math.max(0, value))}%`;
-      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const value = max > 0 ? window.scrollY / max : 0;
+      progress.style.transform = `scaleX(${Math.min(1, Math.max(0, value))})`;
+      frame = 0;
     };
     window.addEventListener(
       "scroll",
       () => {
-        if (!ticking) {
-          window.requestAnimationFrame(update);
-          ticking = true;
-        }
+        if (!frame) frame = requestAnimationFrame(update);
       },
       { passive: true }
     );
     update();
   }
 
-  // Botão magnético (só em ponteiro fino e sem movimento reduzido)
-  if (finePointer && !reduceMotion) {
-    document.querySelectorAll(".btn--primary").forEach((button) => {
-      const strength = 0.18;
-      button.addEventListener("pointermove", (event) => {
-        const rect = button.getBoundingClientRect();
-        const x = (event.clientX - rect.left - rect.width / 2) * strength;
-        const y = (event.clientY - rect.top - rect.height / 2) * strength;
-        button.style.transform = `translate(${x}px, ${y}px)`;
-      });
-      button.addEventListener("pointerleave", () => {
-        button.style.transform = "";
-      });
-    });
-  }
-
-  // Ano automático no rodapé, se houver um elemento marcado
-  const year = document.querySelector("[data-year]");
-  if (year) year.textContent = String(new Date().getFullYear());
+  /* ---------- gancho para lib pesada (tier 2/3) ----------
+     Só carregue depois do LCP, e nunca com reduced-motion ou reduced-data.
+     Exemplo:
+     if (tier >= 2 && !reducedMotion && !reducedData) {
+       import("https://cdn.jsdelivr.net/npm/motion@12/+esm").then(({ animate }) => {
+         // use a lib
+       });
+     }
+  */
 })();

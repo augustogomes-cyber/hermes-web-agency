@@ -2,6 +2,8 @@
 
 Não é sobre "muitos efeitos". É sobre decisão, ritmo e detalhe. Use este documento antes de abrir o editor.
 
+> **Antes deste documento:** escolha a direção de arte em `art-direction.md` e o tier de movimento em `motion-tiers.md`. Sem isso, você vai cair no default bonitinho que todo mundo faz.
+
 ## 1. O conceito vem primeiro
 
 Antes de cor, fonte ou layout, responda em uma frase:
@@ -65,6 +67,8 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 
 ## 7. Movimento
 
+> O tier é decidido no briefing: 0 (sem), 1 (sutil), 2 (expressivo), 3 (cinematográfico). Veja `motion-tiers.md`. Nem todo projeto deve ter animação.
+
 - Movimento é **hierarquia**: guia o olho, confirma ação, cria ritmo.
 - **Duração:** 150–250 ms para feedback; 400–800 ms para entrada de seção; 1–2 s para ambientação.
 - **Easing:** `ease-out` para entrar, `ease-in` para sair, `cubic-bezier(0.2, 0.7, 0.2, 1)` como padrão.
@@ -96,6 +100,8 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 
 ## 10. Performance como design
 
+> Budgets, imagens, fontes e economia de dados em `performance-data.md`.
+
 - **LCP < 2,5 s** no mobile. Herói leve: texto + SVG/gradiente ou imagem comprimida.
 - **CLS < 0,1.** Sempre defina `width`/`height` ou `aspect-ratio`.
 - **INP < 200 ms.** JS mínimo, sem listener pesado no scroll.
@@ -118,7 +124,9 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 
 ## 12. Anti-padrões de site gerado por IA
 
+- O mesmo starter/identidade em todos os projetos.
 - Gradiente roxo/azul sem relação com a marca.
+- Inter + verde-limão como default.
 - Tudo centralizado, tudo com o mesmo peso.
 - Cartões arredondados com sombra em todas as seções.
 - Ícones emoji, emojis no título, excesso de "✨".

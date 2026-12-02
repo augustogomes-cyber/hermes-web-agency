@@ -9,19 +9,23 @@ Use antes de publicar. Marque **P0** (bloqueia entrega), **P1** (corrige antes s
 - [ ] Nomes, números, datas, preços e links estão corretos.
 - [ ] Um CTA principal por tela; o mesmo verbo em todos.
 - [ ] Provas reais (depoimento, logo, case, métrica) quando aplicável.
+- [ ] Nenhuma prova, avaliação ou número inventado.
 - [ ] Ortografia e gramática em pt-BR revisadas.
 - [ ] Tom de voz consistente.
 
-## 2. Visual
+## 2. Identidade e visual
 
 - [ ] Conceito identificável em 3 segundos.
-- [ ] Hierarquia clara: H1 > subtítulo > CTA.
+- [ ] Arquétipo, paleta, tipografia, layout e motivo não repetem o último projeto.
+- [ ] Dá para descrever a identidade em uma frase sem "moderno" ou "clean".
 - [ ] Paleta com no máximo 5 cores + acento.
-- [ ] Tipografia com no máximo 2 famílias.
+- [ ] Tipografia com no máximo 2 famílias e 3–4 pesos.
+- [ ] Um motivo gráfico de assinatura repetido com moderação.
 - [ ] Espaçamento consistente entre seções.
 - [ ] Imagens tratadas (mesma temperatura/contraste).
-- [ ] Ícones do mesmo conjunto.
+- [ ] Ícones do mesmo conjunto; sem emoji na interface.
 - [ ] Nada cortado, sobreposto ou desalinhado.
+- [ ] Dois prints de projetos diferentes lado a lado não parecem a mesma marca.
 
 ## 3. Responsivo
 
@@ -46,35 +50,61 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Formulários com `<label>`, `autocomplete`, erro claro.
 - [ ] Botões com `type` correto e nome acessível.
 - [ ] `prefers-reduced-motion` respeitado.
+- [ ] `prefers-reduced-data` respeitado quando há vídeo/lib.
 - [ ] Zoom 200% sem perda de conteúdo.
 - [ ] Skip link para o conteúdo.
 - [ ] Vídeo/áudio com controles e sem autoplay com som.
 
-## 5. Performance
+## 5. Movimento
 
+- [ ] `data-motion` no `<html>` corresponde ao tier aprovado.
+- [ ] Tier 0: sem animação de entrada, sem lib.
+- [ ] Tier 1: só CSS/IntersectionObserver, sem lib.
+- [ ] Tier 2: no máximo 1 lib leve.
+- [ ] Tier 3: lib após LCP, fallback estático, reduced-data.
+- [ ] `prefers-reduced-motion` desliga entrada, parallax e marquee.
+- [ ] Sem scroll hijack, sem autoplay com som, sem animação de 2 s no hover.
+- [ ] 60 fps no celular (ou justificativa).
+
+## 6. Performance e dados
+
+- [ ] Budget definido e peso dentro dele.
 - [ ] LCP < 2,5 s no mobile.
 - [ ] CLS < 0,1 (width/height ou aspect-ratio em mídia).
 - [ ] INP < 200 ms.
+- [ ] Hero ≤ 200 KB e com `fetchpriority="high"`.
 - [ ] Imagens em WebP/AVIF, comprimidas, `srcset`.
-- [ ] Hero sem imagem gigante; considere SVG/gradiente.
+- [ ] `loading="lazy"` fora do hero.
 - [ ] Fontes com `font-display: swap`; no máximo 2 famílias.
 - [ ] JS mínimo; sem biblioteca para o que CSS resolve.
+- [ ] Sem `@import` no CSS.
+- [ ] Sem autoplay de vídeo com som.
+- [ ] `prefers-reduced-data` / `Save-Data` tratados.
 - [ ] Sem console errors.
 - [ ] Lighthouse mobile: Performance ≥ 90 (ou justificar).
+- [ ] Testado em 4G e CPU 4×.
 
-## 6. SEO e metadados
+## 7. SEO e metadados
 
-- [ ] `<title>` único e descritivo (50–60 caracteres).
-- [ ] `meta description` (140–160 caracteres).
-- [ ] Open Graph (`og:title`, `og:description`, `og:image`, `og:url`).
+- [ ] `<title>` único e descritivo (50–60 caracteres), com a principal.
+- [ ] `meta description` única (140–160 caracteres).
+- [ ] Um `<h1>` com a principal; H2 com dúvidas reais.
+- [ ] Principal no primeiro parágrafo, sem stuffing (0,5%–2%).
+- [ ] `canonical` absoluto e autorreferente.
+- [ ] Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`).
 - [ ] Twitter Card.
-- [ ] `canonical`.
 - [ ] `favicon` e `apple-touch-icon`.
-- [ ] `robots.txt` e `sitemap.xml` quando fizer sentido.
-- [ ] JSON-LD (`Organization`, `LocalBusiness`, `Product` etc.) quando aplicável.
+- [ ] `robots.txt` com `Allow` e `Sitemap:`.
+- [ ] `sitemap.xml` com todas as páginas indexáveis.
+- [ ] JSON-LD (`Organization`, `LocalBusiness`, `Service`, `FAQPage` etc.) válido.
+- [ ] Sem `aggregateRating` inventado.
 - [ ] URLs amigáveis e sem `index.html` desnecessário.
+- [ ] Links internos com âncora descritiva.
+- [ ] `alt` específico, sem keyword stuffing.
+- [ ] SEO local (NAP, cidade, Google Business Profile) quando aplicável.
+- [ ] Search Console configurado (se o cliente tiver acesso).
 
-## 7. Links e formulários
+## 8. Links e formulários
 
 - [ ] Todos os links internos abrem a página certa.
 - [ ] Links externos abrem em nova aba com `rel="noopener noreferrer"` quando necessário.
@@ -83,7 +113,7 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Estado de sucesso e erro visível e acessível.
 - [ ] `404.html` personalizado.
 
-## 8. Técnico
+## 9. Técnico
 
 - [ ] HTML válido (sem tags abertas).
 - [ ] CSS sem erros no console.
@@ -94,7 +124,7 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Caminhos relativos (`./`).
 - [ ] `robots`/`noindex` correto se for staging.
 
-## 9. Conteúdo legal
+## 10. Conteúdo legal
 
 - [ ] Política de privacidade se coleta dados.
 - [ ] Aviso de cookies se usa cookies não essenciais.
@@ -102,13 +132,15 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Créditos de fontes/imagens quando a licença exige.
 - [ ] CNPJ/endereço/contato se o negócio exige.
 
-## 10. Publicação
+## 11. Publicação
 
 - [ ] Repositório público.
 - [ ] Branch `main`, pasta `/`.
 - [ ] Pages ativado.
 - [ ] URL responde HTTP 200.
-- [ ] CSS, JS e imagens carregam na URL publicada.
+- [ ] CSS, JS, imagens, fontes, `robots.txt` e `sitemap.xml` carregam na URL publicada.
+- [ ] `canonical` e `og:url` apontam para a URL final.
+- [ ] Sem `noindex` em produção.
 - [ ] Teste em janela anônima (sem cache).
 - [ ] `publish.json` atualizado.
 - [ ] Link enviado ao usuário com instruções.

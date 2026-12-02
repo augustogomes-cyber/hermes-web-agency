@@ -8,19 +8,23 @@ Pré-requisitos (um dos dois):
 Uso:
   python publish_pages.py --site "C:/projetos/meu-site/site" --repo meu-site
   python publish_pages.py --site ./site --repo meu-site --owner meu-usuario
+  python publish_pages.py --site ./site --repo meu-site --base-url https://exemplo.com/
   python publish_pages.py --site ./site --repo meu-site --dry-run
 
 O script:
   - valida o site e cria .nojekyll;
+  - injeta canonical/og:url absolutos e substitui {{SITE_URL}}/{{REPO_URL}};
+  - gera robots.txt e sitemap.xml com a URL final;
   - inicializa o git e faz commit;
   - cria o repositório público (se não existir) e faz push;
   - ativa/atualiza o GitHub Pages (branch main, pasta /);
-  - espera o build e confirma HTTP 200;
+  - espera o build e confirma HTTP 200 em home, robots e sitemap;
   - grava publish.json ao lado da pasta do site.
 
 Nunca imprime o token. Código 0 = publicado/verificado; 1 = erro.
 """
 import argparse
+import html
 import json
 import os
 import re
@@ -30,8 +34,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin
+from xml.sax.saxutils import escape as xml_escape
 
 API = "https://api.github.com"
 UA = "hermes-web-agency/1.0"
@@ -196,6 +202,131 @@ def verify_url(url: str, timeout: int = 180) -> tuple[bool, int | None]:
     return False, last
 
 
+# ------------------------------------------------------------------ SEO
+def pages_base_url(owner: str, repo: str) -> str:
+    """URL canônica do projeto no GitHub Pages."""
+    if repo.lower() == f"{owner.lower()}.github.io":
+        return f"https://{owner}.github.io/"
+    return f"https://{owner}.github.io/{repo}/"
+
+
+def page_url(base_url: str, html_file: Path, site: Path) -> str:
+    rel = html_file.relative_to(site).as_posix()
+    if rel == "index.html":
+        return base_url
+    if rel.endswith("/index.html"):
+        return base_url + rel[: -len("index.html")]
+    return base_url + rel
+
+
+def _set_attr(tag_html: str, attr: str, value: str) -> str:
+    pattern = re.compile(rf'(\b{re.escape(attr)}\s*=\s*)(["\']).*?\2', re.I | re.S)
+    if pattern.search(tag_html):
+        return pattern.sub(lambda m: f"{m.group(1)}{m.group(2)}{value}{m.group(2)}", tag_html, count=1)
+    return tag_html[:-1] + f' {attr}="{value}">'
+
+
+def _meta_content(tag_html: str) -> str:
+    match = re.search(r'\bcontent\s*=\s*(["\'])(.*?)\1', tag_html, re.I | re.S)
+    return match.group(2) if match else ""
+
+
+def inject_seo(site: Path, base_url: str, repo_url: str) -> dict:
+    """Injeta canonical/og:url absolutos, corrige og:image e gera robots/sitemap.
+
+    Também substitui {{SITE_URL}} e {{REPO_URL}} em arquivos de texto.
+    """
+    base_url = base_url.rstrip("/") + "/"
+    html_files = sorted(p for p in site.rglob("*.html"))
+    indexable = [p for p in html_files if p.name.lower() != "404.html"]
+    changed = []
+
+    for path in html_files:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        original = text
+        url = page_url(base_url, path, site)
+        is_error = path.name.lower() == "404.html"
+
+        if not is_error:
+            canonical_tag = re.search(r"<link\b[^>]*\brel=[\"']canonical[\"'][^>]*>", text, re.I | re.S)
+            canonical_html = f'<link rel="canonical" href="{html.escape(url, quote=True)}">'
+            if canonical_tag:
+                text = text[: canonical_tag.start()] + _set_attr(canonical_tag.group(0), "href", url) + text[canonical_tag.end():]
+            else:
+                text = text.replace("</head>", f"    {canonical_html}\n  </head>", 1)
+
+            og_tag = re.search(r"<meta\b[^>]*\bproperty=[\"']og:url[\"'][^>]*>", text, re.I | re.S)
+            og_html = f'<meta property="og:url" content="{html.escape(url, quote=True)}">'
+            if og_tag:
+                text = text[: og_tag.start()] + _set_attr(og_tag.group(0), "content", url) + text[og_tag.end():]
+            else:
+                text = text.replace("</head>", f"    {og_html}\n  </head>", 1)
+
+            image_tag = re.search(r"<meta\b[^>]*\bproperty=[\"']og:image[\"'][^>]*>", text, re.I | re.S)
+            if image_tag:
+                image = _meta_content(image_tag.group(0)).strip()
+                if image and not image.startswith(("http://", "https://")):
+                    absolute = urljoin(url, image)
+                    text = text[: image_tag.start()] + _set_attr(image_tag.group(0), "content", absolute) + text[image_tag.end():]
+
+        text = text.replace("{{SITE_URL}}", base_url).replace("{{REPO_URL}}", repo_url)
+        if text != original:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            changed.append(str(path.relative_to(site)))
+
+    # Placeholders em README e outros textos
+    for pattern in ("*.md", "*.txt", "*.json", "*.xml", "*.css", "*.js"):
+        for path in site.rglob(pattern):
+            if path.suffix.lower() == ".html":
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            if "{{SITE_URL}}" not in text and "{{REPO_URL}}" not in text:
+                continue
+            text = text.replace("{{SITE_URL}}", base_url).replace("{{REPO_URL}}", repo_url)
+            path.write_text(text, encoding="utf-8", newline="\n")
+            changed.append(str(path.relative_to(site)))
+
+    # robots.txt
+    robots = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {base_url}sitemap.xml\n"
+    )
+    (site / "robots.txt").write_text(robots, encoding="utf-8", newline="\n")
+
+    # sitemap.xml
+    today = date.today().isoformat()
+    entries = []
+    for path in indexable:
+        loc = page_url(base_url, path, site)
+        entries.append(
+            "  <url>\n"
+            f"    <loc>{xml_escape(loc)}</loc>\n"
+            f"    <lastmod>{today}</lastmod>\n"
+            "  </url>"
+        )
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(entries)
+        + "\n</urlset>\n"
+    )
+    (site / "sitemap.xml").write_text(sitemap, encoding="utf-8", newline="\n")
+
+    return {
+        "base_url": base_url,
+        "pages": len(indexable),
+        "urls": [page_url(base_url, p, site) for p in indexable],
+        "changed": changed,
+        "robots": f"{base_url}robots.txt",
+        "sitemap": f"{base_url}sitemap.xml",
+    }
+
+
 # ------------------------------------------------------------------ principal
 def main() -> int:
     ap = argparse.ArgumentParser(description="Publica um site no GitHub Pages")
@@ -203,6 +334,7 @@ def main() -> int:
     ap.add_argument("--repo", default="", help="nome do repositório (padrão: nome da pasta do site)")
     ap.add_argument("--owner", default=os.environ.get("GITHUB_OWNER", ""), help="usuário/organização")
     ap.add_argument("--branch", default="main")
+    ap.add_argument("--base-url", default="", help="URL final do site (padrão: https://<owner>.github.io/<repo>/)")
     ap.add_argument("--message", default="", help="mensagem do commit")
     ap.add_argument("--private", action="store_true", help="cria repositório privado (Pages exige público no free)")
     ap.add_argument("--dry-run", action="store_true", help="mostra o plano sem alterar nada")
@@ -261,10 +393,23 @@ def main() -> int:
     print(f"Git:    {git}")
     print(f"gh:     {gh or 'não encontrado (usando GITHUB_TOKEN)'}")
 
+    base_url = args.base_url.strip() or pages_base_url(owner, repo)
+    base_url = base_url.rstrip("/") + "/"
+    repo_url = f"https://github.com/{owner}/{repo}"
+
     if args.dry_run:
+        print(f"[dry] canonical/og:url: {base_url}")
+        print(f"[dry] geraria robots.txt e sitemap.xml em {site}")
         ensure_git(git, site, branch, message, True)
         print("[dry] criaria/atualizaria o repositório e ativaria o Pages")
         return 0
+
+    seo = inject_seo(site, base_url, repo_url)
+    print(f"SEO:    {seo['pages']} páginas indexáveis · canonical {base_url}")
+    print(f"        robots: {seo['robots']}")
+    print(f"        sitemap: {seo['sitemap']}")
+    if seo["changed"]:
+        print(f"        arquivos atualizados: {len(seo['changed'])}")
 
     ensure_git(git, site, branch, message, False)
 
@@ -308,10 +453,13 @@ def main() -> int:
 
     # Ativa o Pages
     pages = enable_pages(gh, token, owner, repo, branch)
-    pages_url = pages.get("html_url") or f"https://{owner}.github.io/{repo}/"
-    repo_url = f"https://github.com/{owner}/{repo}"
+    api_url = pages.get("html_url") or base_url
+    pages_url = base_url if args.base_url.strip() else api_url
+    pages_url = pages_url.rstrip("/") + "/"
 
     verified = False
+    robots_ok = sitemap_ok = False
+    http_status = {"home": None, "robots": None, "sitemap": None}
     if not args.no_wait:
         print("Aguardando o GitHub Pages publicar...")
         deadline = time.time() + 240
@@ -320,16 +468,36 @@ def main() -> int:
             if info.get("status") == "built":
                 break
             time.sleep(8)
-        verified, status = verify_url(pages_url, timeout=120)
-        print(f"Verificação HTTP: {'200 OK' if verified else f'falhou ({status})'}")
+        verified, http_status["home"] = verify_url(pages_url, timeout=120)
+        print(f"Verificação HTTP: {'200 OK' if verified else f'falhou ({http_status['home']})'}")
+        if verified:
+            robots_url = urljoin(pages_url, "robots.txt")
+            sitemap_url = urljoin(pages_url, "sitemap.xml")
+            robots_ok, http_status["robots"] = verify_url(robots_url, timeout=60)
+            sitemap_ok, http_status["sitemap"] = verify_url(sitemap_url, timeout=60)
+            print(f"robots.txt: {'200 OK' if robots_ok else f'falhou ({http_status['robots']})'}")
+            print(f"sitemap.xml: {'200 OK' if sitemap_ok else f'falhou ({http_status['sitemap']})'}")
 
     result = {
         "repo": f"{owner}/{repo}",
         "repo_url": repo_url,
         "pages_url": pages_url,
         "branch": branch,
+        "seo": {
+            "base_url": base_url,
+            "pages_indexable": seo["pages"],
+            "urls": seo["urls"],
+            "robots": seo["robots"],
+            "sitemap": seo["sitemap"],
+        },
         "status": "published" if verified else ("published_unverified" if not args.no_wait else "published_no_wait"),
         "verified_http_200": verified,
+        "verified": {
+            "home": verified,
+            "robots": robots_ok,
+            "sitemap": sitemap_ok,
+            "status": http_status,
+        },
         "created_at": datetime.now(timezone.utc).isoformat(),
         "site_dir": str(site),
     }

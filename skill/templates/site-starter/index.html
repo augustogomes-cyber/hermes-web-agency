@@ -1,22 +1,36 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-archetype="{{ARCHETYPE_ID}}" data-motion="{{MOTION_TIER}}" data-budget="{{BUDGET_NAME}}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{PROJECT_NAME}} — Estúdio digital</title>
-    <meta name="description" content="Estúdio digital independente que cria sites rápidos, bonitos e memoráveis para marcas que não querem parecer iguais.">
-    <meta name="theme-color" content="#0b0d12">
+    <title>{{PROJECT_NAME}} — [promessa principal]</title>
+    <meta name="description" content="[Descreva em uma frase o que a marca oferece, para quem, onde atende e qual é o próximo passo. Use 140 a 160 caracteres e inclua a palavra-chave principal.]">
+    <meta name="theme-color" content="{{BG_HEX}}">
+    <meta name="robots" content="index, follow">
+
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{PROJECT_NAME}} — Estúdio digital">
-    <meta property="og:description" content="Sites rápidos, bonitos e memoráveis para marcas que não querem parecer iguais.">
+    <meta property="og:title" content="{{PROJECT_NAME}} — [promessa principal]">
+    <meta property="og:description" content="[Uma frase específica sobre a oferta, com prova ou diferencial.]">
     <meta property="og:image" content="./assets/og.svg">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
+
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <script>document.documentElement.classList.add("js");</script>
+    <!-- @fonts:start -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- @fonts:end -->
     <link rel="stylesheet" href="./styles.css">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "{{PROJECT_NAME}}"
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -29,129 +43,73 @@
           <span class="brand__mark" aria-hidden="true"></span>
           <span class="brand__name">{{PROJECT_NAME}}</span>
         </a>
-        <nav class="site-nav" aria-label="Principal">
+
+        <button class="menu-toggle" type="button" data-menu aria-expanded="false" aria-controls="menu-principal">
+          <span class="menu-toggle__bars" aria-hidden="true"></span>
+          <span class="visually-hidden">Abrir menu</span>
+        </button>
+
+        <nav class="site-nav" id="menu-principal" aria-label="Principal" data-nav>
           <a href="#servicos">Serviços</a>
           <a href="#processo">Processo</a>
-          <a href="#cases">Cases</a>
           <a href="#faq">FAQ</a>
+          <a class="btn btn--small btn--primary" href="#contato">Falar agora</a>
         </nav>
-        <a class="btn btn--small" href="#contato">Começar projeto</a>
       </div>
     </header>
 
     <main id="conteudo">
       <section class="hero" id="top">
-        <div class="hero__bg" aria-hidden="true">
-          <span class="orb orb--lime"></span>
-          <span class="orb orb--coral"></span>
-          <span class="hero__grid"></span>
-        </div>
-
         <div class="container hero__grid">
           <div class="hero__copy">
-            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Estúdio digital independente</p>
-            <h1>Sites que parecem <em>inevitáveis</em>.</h1>
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> [categoria ou local]</p>
+            <h1>[Promessa principal específica, com benefício ou tensão.]</h1>
             <p class="lead">
-              Estratégia, design e código no mesmo lugar. Criamos experiências digitais
-              que explicam o seu valor em segundos — e ficam na memória.
+              [Explique em duas frases o que você faz, para quem e por que importa.
+              Sem "soluções inovadoras" e sem repetir o título.]
             </p>
             <div class="hero__actions">
-              <a class="btn btn--primary" href="#contato">Quero um site assim</a>
-              <a class="btn btn--ghost" href="#cases">Ver cases</a>
+              <a class="btn btn--primary" href="#contato">[CTA principal]</a>
+              <a class="btn btn--ghost" href="#servicos">[CTA secundário]</a>
             </div>
-            <dl class="stats" aria-label="Números do estúdio">
-              <div>
-                <dt>Projetos entregues</dt>
-                <dd>48</dd>
-              </div>
-              <div>
-                <dt>Nota média no Lighthouse</dt>
-                <dd>97</dd>
-              </div>
-              <div>
-                <dt>Prazo típico</dt>
-                <dd>14d</dd>
-              </div>
-            </dl>
+            <p class="hero__micro">[Prova real: endereço, horário, garantia ou credencial. Se não houver, remova.]</p>
           </div>
 
-          <div class="hero__visual" aria-hidden="true">
-            <div class="visual-card visual-card--main">
-              <div class="visual-card__bar">
-                <span></span><span></span><span></span>
-              </div>
-              <div class="visual-card__body">
-                <p class="visual-kicker">Projeto em destaque</p>
-                <p class="visual-title">Clínica<br><em>Vida</em></p>
-                <div class="visual-tags">
-                  <span>Branding</span><span>Site</span><span>SEO</span>
-                </div>
-              </div>
-              <div class="visual-card__glow"></div>
-            </div>
-            <div class="visual-card visual-card--float">
-              <p class="visual-kicker">Performance</p>
-              <p class="visual-score">98<span>/100</span></p>
-              <div class="visual-meter"><span></span></div>
-            </div>
-            <div class="visual-ring"></div>
+          <div class="hero__art" aria-hidden="true">
+            <span class="hero__shape hero__shape--a"></span>
+            <span class="hero__shape hero__shape--b"></span>
+            <span class="hero__shape hero__shape--c"></span>
+            <span class="hero__motif"></span>
           </div>
         </div>
       </section>
-
-      <div class="marquee" aria-label="Marcas que confiaram no estúdio">
-        <div class="marquee__track">
-          <span>Clínica Vida</span><span aria-hidden="true">·</span>
-          <span>Norte Arquitetura</span><span aria-hidden="true">·</span>
-          <span>Café do Pátio</span><span aria-hidden="true">·</span>
-          <span>Atlas Jurídico</span><span aria-hidden="true">·</span>
-          <span>Studio Lume</span><span aria-hidden="true">·</span>
-          <span>Clínica Vida</span><span aria-hidden="true">·</span>
-          <span>Norte Arquitetura</span><span aria-hidden="true">·</span>
-          <span>Café do Pátio</span><span aria-hidden="true">·</span>
-          <span>Atlas Jurídico</span><span aria-hidden="true">·</span>
-          <span>Studio Lume</span><span aria-hidden="true">·</span>
-        </div>
-      </div>
 
       <section class="section" id="servicos">
         <div class="container">
           <header class="section-head reveal">
             <p class="eyebrow">O que fazemos</p>
-            <h2>Menos peças soltas.<br>Mais <em>intenção</em>.</h2>
-            <p class="section-lead">Um time pequeno, direto e responsável por cada detalhe do seu site.</p>
+            <h2>[Título da seção de serviços]</h2>
+            <p class="section-lead">[Uma frase que conecta a oferta à dor do público.]</p>
           </header>
 
           <div class="cards">
             <article class="card reveal">
-              <span class="card__index">01</span>
-              <h3>Estratégia &amp; copy</h3>
-              <p>Posicionamento, sitemap e textos que vendem sem parecer anúncio. O site começa antes do layout.</p>
-              <ul class="card__list">
-                <li>Pesquisa de mercado</li>
-                <li>Promessa e tom de voz</li>
-                <li>SEO desde o primeiro rascunho</li>
-              </ul>
+              <span class="card__num" aria-hidden="true">01</span>
+              <h3>[Serviço ou benefício 1]</h3>
+              <p>[O que é, para quem e qual resultado entrega. Uma ideia por parágrafo.]</p>
+              <a class="link-arrow" href="#contato">[Saber mais]</a>
             </article>
             <article class="card reveal">
-              <span class="card__index">02</span>
-              <h3>Design &amp; movimento</h3>
-              <p>Direção visual autoral, tipografia com opinião e animações que guiam o olho — não que distraem.</p>
-              <ul class="card__list">
-                <li>Sistema visual e tokens</li>
-                <li>Protótipo navegável</li>
-                <li>Coreografia de motion</li>
-              </ul>
+              <span class="card__num" aria-hidden="true">02</span>
+              <h3>[Serviço ou benefício 2]</h3>
+              <p>[O que é, para quem e qual resultado entrega.]</p>
+              <a class="link-arrow" href="#contato">[Saber mais]</a>
             </article>
             <article class="card reveal">
-              <span class="card__index">03</span>
-              <h3>Build &amp; publicação</h3>
-              <p>HTML, CSS e JavaScript enxutos. Acessível, rápido e publicado de graça no GitHub Pages.</p>
-              <ul class="card__list">
-                <li>Responsivo de 320 a 1440 px</li>
-                <li>Lighthouse 90+</li>
-                <li>Deploy e domínio</li>
-              </ul>
+              <span class="card__num" aria-hidden="true">03</span>
+              <h3>[Serviço ou benefício 3]</h3>
+              <p>[O que é, para quem e qual resultado entrega.]</p>
+              <a class="link-arrow" href="#contato">[Saber mais]</a>
             </article>
           </div>
         </div>
@@ -161,109 +119,33 @@
         <div class="container">
           <header class="section-head reveal">
             <p class="eyebrow">Como funciona</p>
-            <h2>Do briefing ao ar em <em>duas semanas</em>.</h2>
+            <h2>[Título do processo]</h2>
+            <p class="section-lead">[Reduza a ansiedade: mostre o caminho em 3 passos.]</p>
           </header>
 
           <ol class="steps">
             <li class="step reveal">
               <span class="step__num">1</span>
               <div>
-                <h3>Briefing honesto</h3>
-                <p>Uma conversa para entender o negócio, o público e o que realmente precisa mudar.</p>
+                <h3>[Primeiro passo]</h3>
+                <p>[O que acontece e quanto tempo leva.]</p>
               </div>
             </li>
             <li class="step reveal">
               <span class="step__num">2</span>
               <div>
-                <h3>Direção e texto</h3>
-                <p>Você aprova o conceito, a paleta, a tipografia e a copy antes de qualquer linha de código.</p>
+                <h3>[Segundo passo]</h3>
+                <p>[O que o cliente recebe ou decide.]</p>
               </div>
             </li>
             <li class="step reveal">
               <span class="step__num">3</span>
               <div>
-                <h3>Build e QA</h3>
-                <p>Desenvolvimento, capturas em todos os tamanhos, auditoria de acessibilidade e performance.</p>
-              </div>
-            </li>
-            <li class="step reveal">
-              <span class="step__num">4</span>
-              <div>
-                <h3>Publicação</h3>
-                <p>Repositório público, GitHub Pages ativo e link verificado. Você recebe o site e o código.</p>
+                <h3>[Terceiro passo]</h3>
+                <p>[Qual é o resultado e o próximo passo.]</p>
               </div>
             </li>
           </ol>
-        </div>
-      </section>
-
-      <section class="section" id="cases">
-        <div class="container">
-          <header class="section-head reveal">
-            <p class="eyebrow">Cases</p>
-            <h2>Prova, não <em>promessa</em>.</h2>
-          </header>
-
-          <div class="cases">
-            <article class="case case--feature reveal">
-              <div class="case__art" aria-hidden="true">
-                <span class="case__orb"></span>
-                <span class="case__word">Vida</span>
-              </div>
-              <div class="case__body">
-                <p class="case__tag">Saúde · 2026</p>
-                <h3>Clínica Vida</h3>
-                <p>Um site calmo para uma clínica que precisava transmitir confiança antes do primeiro contato.</p>
-                <p class="case__metric"><strong>+62%</strong> em pedidos de agendamento</p>
-              </div>
-            </article>
-
-            <article class="case reveal">
-              <div class="case__art case__art--warm" aria-hidden="true">
-                <span class="case__orb"></span>
-                <span class="case__word">Norte</span>
-              </div>
-              <div class="case__body">
-                <p class="case__tag">Arquitetura · 2026</p>
-                <h3>Norte Arquitetura</h3>
-                <p>Grid exposto, fotos grandes e quase nenhuma cor. O projeto virou o portfólio.</p>
-                <p class="case__metric"><strong>3,2×</strong> mais tempo na página</p>
-              </div>
-            </article>
-
-            <article class="case reveal">
-              <div class="case__art case__art--cool" aria-hidden="true">
-                <span class="case__orb"></span>
-                <span class="case__word">Pátio</span>
-              </div>
-              <div class="case__body">
-                <p class="case__tag">Café · 2026</p>
-                <h3>Café do Pátio</h3>
-                <p>Uma marca de bairro com cara de marca grande, sem perder o calor da esquina.</p>
-                <p class="case__metric"><strong>+38%</strong> em visitas ao menu</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section--alt" id="depoimentos">
-        <div class="container">
-          <header class="section-head reveal">
-            <p class="eyebrow">Depoimentos</p>
-            <h2>Quem já <em>passou por aqui</em>.</h2>
-          </header>
-
-          <div class="quotes">
-            <figure class="quote reveal">
-              <blockquote>“O site finalmente explica o que a clínica faz. Em uma semana, os agendamentos mudaram de patamar.”</blockquote>
-              <figcaption><strong>Dra. Helena Prado</strong><span>Clínica Vida</span></figcaption>
-            </figure>
-            <figure class="quote reveal">
-              <blockquote>“Não foi só um site bonito. Foi a primeira vez que o nosso posicionamento ficou claro.”</blockquote>
-              <figcaption><strong>Rafael Nunes</strong><span>Norte Arquitetura</span></figcaption>
-            </figure>
-          </div>
         </div>
       </section>
 
@@ -271,29 +153,22 @@
         <div class="container faq">
           <header class="section-head reveal">
             <p class="eyebrow">Perguntas</p>
-            <h2>Antes de <em>começar</em>.</h2>
+            <h2>[Dúvidas frequentes]</h2>
+            <p class="section-lead">[Responda objeções reais de atendimento, não perguntas inventadas para SEO.]</p>
           </header>
 
           <div class="faq__list reveal">
             <details>
-              <summary>Quanto tempo leva?</summary>
-              <p>Landing pages ficam prontas em 7 a 10 dias. Sites com várias páginas levam de 14 a 21 dias, dependendo do conteúdo.</p>
+              <summary>[Pergunta real 1]</summary>
+              <p>[Resposta direta, com prazo, preço ou condição quando souber.]</p>
             </details>
             <details>
-              <summary>Quanto custa?</summary>
-              <p>Depende do escopo. Um projeto completo começa em faixa de entrada e inclui estratégia, design, build, QA e publicação. Você recebe uma proposta fechada antes de começar.</p>
+              <summary>[Pergunta real 2]</summary>
+              <p>[Resposta direta.]</p>
             </details>
             <details>
-              <summary>Eu preciso ter textos e fotos?</summary>
-              <p>Não. A copy é parte do projeto. As fotos podem vir do seu acervo ou de bancos com licença — sempre com tratamento consistente.</p>
-            </details>
-            <details>
-              <summary>O site fica no meu nome?</summary>
-              <p>Sim. O repositório e o domínio ficam na sua conta. Você recebe o código, o link e as instruções para editar.</p>
-            </details>
-            <details>
-              <summary>E depois da entrega?</summary>
-              <p>Você recebe um guia de edição. Se quiser, existe um pacote de manutenção mensal para ajustes, novos conteúdos e monitoramento.</p>
+              <summary>[Pergunta real 3]</summary>
+              <p>[Resposta direta.]</p>
             </details>
           </div>
         </div>
@@ -301,24 +176,24 @@
 
       <section class="cta" id="contato">
         <div class="container cta__inner reveal">
-          <p class="eyebrow">Próximo projeto</p>
-          <h2>Seu site pode ser o <em>próximo</em>.</h2>
-          <p class="lead">Conte o que você faz e o que precisa mudar. Respondo em até um dia útil.</p>
+          <p class="eyebrow">Próximo passo</p>
+          <h2>[Chamada final com verbo de ação.]</h2>
+          <p class="lead">[Diga o que acontece depois do clique e em quanto tempo.]</p>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--large" href="mailto:contato@exemplo.com?subject=Quero%20um%20site">Enviar briefing</a>
-            <a class="btn btn--ghost btn--large" href="https://wa.me/5500000000000" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+            <a class="btn btn--primary btn--large" href="https://wa.me/55[DDD][NUMERO]" target="_blank" rel="noopener noreferrer">[CTA principal]</a>
+            <a class="btn btn--ghost btn--large" href="mailto:[email@exemplo.com]">[Alternativa]</a>
           </div>
-          <p class="cta__micro">Sem compromisso. Sem proposta genérica.</p>
+          <p class="cta__micro">[Microcopy: "Resposta em até 1 dia útil", "Sem compromisso" etc.]</p>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="container site-footer__inner">
-        <p>© {{YEAR}} {{PROJECT_NAME}}. Feito com estratégia, CSS e café.</p>
+        <p>© <span id="ano">{{YEAR}}</span> {{PROJECT_NAME}}. [Razão social / CNPJ, se necessário.]</p>
         <nav aria-label="Rodapé">
           <a href="#servicos">Serviços</a>
-          <a href="#cases">Cases</a>
+          <a href="#faq">FAQ</a>
           <a href="#contato">Contato</a>
         </nav>
       </div>

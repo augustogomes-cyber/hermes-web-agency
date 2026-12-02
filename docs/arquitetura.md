@@ -8,31 +8,45 @@ Usuário
   ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Diretor de Projeto                                      │
-│  briefing · plano · aprovação · entrega                  │
+│  briefing · direção · plano · aprovação · entrega        │
 └───────┬───────────────┬───────────────┬──────────────────┘
         │ handoff       │ handoff       │ handoff
         ▼               ▼               ▼
   Estrategista      Designer          Dev Front-end
   de Copy           de UI             (HTML/CSS/JS)
+  keywords + SEO    arte + motion     SEO + performance
         │               │               │
         └───────────────┴───────┬───────┘
                                 ▼
                             QA Web
-                          (veredito)
+                    (identidade, SEO, peso, motion)
                                 │
                                 ▼
                      Publicador de Pages
-                  (repo público + GitHub Pages)
+              (canonical/OG + robots/sitemap + Pages)
 ```
 
 ## Por que seis bots
 
 Um agente único tende a pular etapas: escreve o código antes do posicionamento, "aprova" o próprio trabalho, publica sem testar. Separar papéis cria **pontos de controle**:
 
-- O Diretor não pode desenhar — então precisa de um plano.
-- O Designer não pode programar — então precisa de um sistema visual.
+- O Diretor não pode desenhar — então precisa de um plano e de uma direção de arte.
+- O Designer não pode programar — então precisa de um sistema visual e de um tier de movimento.
+- O Copy não pode inventar prova — então precisa pesquisar e marcar pendências.
 - O QA não pode editar — então precisa ser honesto.
 - O Publicador não pode aprovar — então espera o QA.
+
+## Pipeline v2
+
+1. **Briefing** — negócio, público, oferta, marca, movimento (0–3), budget de dados, keyword e SEO local.
+2. **Direção de arte** — `pick_style.py` gera arquétipo, paleta, tipografia, layout, motivo, textura, tier e budget.
+3. **Plano e keywords** — posicionamento, sitemap com intenção, critérios de aceite.
+4. **Copy e schema** — mapa de keywords, textos reais, plano de JSON-LD.
+5. **Design** — tokens, grid, componentes, coreografia do tier, budget detalhado.
+6. **Build** — HTML/CSS/JS, SEO on-page, imagens responsivas, acessibilidade.
+7. **QA** — `audit_site.py`, capturas, Lighthouse, identidade, movimento, links.
+8. **Publicação** — canonical/OG, robots/sitemap, repositório público, HTTP 200.
+9. **Pós-entrega** — link, repositório, instruções e como medir SEO.
 
 ## Handoff
 
@@ -60,28 +74,36 @@ Arquivos são a fonte da verdade. Se não está no arquivo, não aconteceu.
 Cada projeto tem:
 
 ```
-brief.md  plano.md  copy.md  design.md  qa-report.md  publish.json
-site/     index.html  styles.css  script.js  assets/  .nojekyll
+brief.md  plano.md  copy.md  design-direction.md  design.md  qa-report.md  publish.json
+site/     index.html  styles.css  script.js  404.html  assets/  .nojekyll
 ```
+
+## Identidade, movimento e dados
+
+- **Identidade:** 12 arquétipos × 18 paletas × 35 pares tipográficos × layouts × motivos. O `pick_style.py` varia a combinação por slug/seed e confere contraste AA.
+- **Movimento:** tiers 0–3. O tier é uma decisão de briefing, registrada em `design.md` e verificada no QA. Nem todo site deve animar.
+- **Dados:** budgets leve/padrão/rico. O `audit_site.py` mede peso referenciado, JS, CSS, imagens, fontes e requisições; o QA cobra o resultado.
+- **SEO:** mapa de keywords por página, on-page, JSON-LD, `robots.txt`, `sitemap.xml`, `canonical` e `og:url` na publicação.
 
 ## Por que HTML, CSS e JS puros
 
 - **Zero build** — o que está no repositório é o que roda no navegador.
 - **Hospedagem gratuita** — GitHub Pages serve arquivos estáticos.
 - **Durabilidade** — sem dependência de framework que sai de moda.
-- **Performance** — menos JavaScript significa menos bloqueio.
+- **Performance** — menos JavaScript significa menos bloqueio e menos dados.
 
-Bibliotecas de animação entram por CDN e só quando necessário: Motion, GSAP, Anime.js, Lenis, Three.js.
+Bibliotecas de animação entram por CDN e só quando o tier justifica: Motion, Anime.js, GSAP, Lenis, Three.js. Sempre com fallback estático e `prefers-reduced-data`.
 
 ## Segurança e limites
 
 - O Publicador só publica em repositório público quando o usuário autoriza.
-- Nenhum bot inventa prova, número ou depoimento.
+- Nenhum bot inventa prova, número, avaliação ou depoimento.
 - Credenciais ficam no `gh`, nunca em arquivos do projeto.
 - O site final não tem backend, banco nem dados pessoais.
 
 ## Extensões naturais
 
-- Um bot de **SEO técnico** (sitemap, schema.org, Core Web Vitals).
-- Um bot de **conteúdo recorrente** (blog, changelog).
+- Um bot de **conteúdo recorrente** (blog, changelog, calendário editorial).
 - Um bot de **acessibilidade** dedicado a WCAG 2.2 AA.
+- Um bot de **analytics e relatórios** (Search Console, GoatCounter).
+- Um bot de **conversão** (testes A/B estáticos, formulários, WhatsApp).

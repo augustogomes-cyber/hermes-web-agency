@@ -1,15 +1,45 @@
 # Copy — {{NOME_DO_PROJETO}}
 
-## SEO
+> Pesquisa primeiro, texto depois. Cada página tem uma intenção e uma palavra-chave principal.
 
-- `title` (50–60): 
-- `description` (140–160): 
-- Palavra-chave principal: 
-- Palavras secundárias: 
-- URL: 
-- OG image: 
+## 0. Mapa de palavras-chave
 
-## Home
+| Página | Intenção | Principal | Secundárias | Título (50–60) | H1 | CTA |
+|---|---|---|---|---|---|---|
+| Home | comercial/local | {{KEYWORD}} |  |  |  |  |
+| Serviços | comercial |  |  |  |  |  |
+| Contato | transacional |  |  |  |  |  |
+
+**Como escolher:** veja `references/seo-content.md`. Use Google Autocomplete, "As pessoas também perguntam", pesquisas relacionadas, Trends e concorrentes. Não invente volume de busca.
+
+## 1. SEO
+
+- `title` (50–60):
+- `description` (140–160):
+- Palavra-chave principal: {{KEYWORD}}
+- Palavras secundárias:
+- Intenção principal: [ ] informacional [ ] comercial [ ] transacional [ ] local [ ] navegacional
+- URL:
+- `canonical` (absoluto):
+- OG image (1200×630):
+- `og:type`: website
+- Twitter Card: `summary_large_image`
+- `meta robots`: `index, follow`
+- Idioma: pt-BR
+- Cidade/região (se local):
+
+## 2. Dados estruturados
+
+- [ ] `Organization` (nome, url, logo, sameAs)
+- [ ] `LocalBusiness` / `Dentist` / `Restaurant` etc. (endereço, telefone, horário, área)
+- [ ] `Service` (serviço principal)
+- [ ] `FAQPage` (perguntas reais da página)
+- [ ] `BreadcrumbList` (se houver navegação interna)
+- [ ] `Article` (se houver blog)
+- [ ] `Product` (se vender produto, com preço real)
+- [ ] **Sem** `aggregateRating` inventado
+
+## 3. Home
 
 ### Hero
 
@@ -55,6 +85,8 @@
 
 ### FAQ
 
+Use perguntas reais de atendimento, não perguntas inventadas para keyword.
+
 1. Pergunta:
    Resposta:
 2. Pergunta:
@@ -69,14 +101,15 @@
 - Botão:
 - Microcopy (ex.: "Resposta em até 1 dia útil"):
 
-## Sobre
+## 4. Sobre
 
 - Título:
 - História em 2 parágrafos:
 - Valores:
 - Equipe (nomes/fotos):
+- Credenciais e provas (só se verdadeiras):
 
-## Serviços
+## 5. Serviços
 
 Para cada serviço:
 
@@ -84,19 +117,21 @@ Para cada serviço:
 - Para quem:
 - O que inclui:
 - Resultado esperado:
+- Palavra-chave principal:
 - CTA:
 
-## Contato
+## 6. Contato
 
 - Título:
 - Texto:
 - WhatsApp:
 - E-mail:
-- Endereço:
+- Endereço (NAP):
 - Horário:
 - Formulário (campos):
+- Link do mapa:
 
-## Microcopy
+## 7. Microcopy
 
 - Botões:
 - Labels:
@@ -105,3 +140,12 @@ Para cada serviço:
 - Mensagem de sucesso:
 - 404:
 - Rodapé:
+
+## 8. Revisão de SEO
+
+- [ ] A principal aparece no título, H1, description e primeiro parágrafo.
+- [ ] Secundárias aparecem em H2, FAQ, alt e links internos.
+- [ ] Densidade natural (0,5%–2%); sem repetição forçada.
+- [ ] Cada página tem título e description únicos.
+- [ ] Links internos com âncora descritiva.
+- [ ] Nenhuma prova, número ou avaliação inventada.

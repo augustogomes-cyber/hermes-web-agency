@@ -1,8 +1,8 @@
 ﻿# Hermes Web Agency
 
-Uma agência de sites feita de **seis agentes de IA** que rodam dentro do [Hermes](https://github.com/NousResearch/hermes). Cada agente tem um papel, uma memória e uma pasta compartilhada. Juntos eles levam um pedido do briefing até um site **publicado e verificado** no GitHub Pages.
+Uma agência de sites feita de **seis agentes de IA** que rodam dentro do [Hermes](https://github.com/NousResearch/hermes). Cada agente tem um papel, uma memória e uma pasta compartilhada. Juntos eles levam um pedido do briefing até um site **com identidade própria, encontrável no Google, rápido e publicado** no GitHub Pages.
 
-> **Seis bots. Um site publicado.**
+> **Seis bots. Um site com identidade.**
 
 - Site publicado: https://augustogomes-cyber.github.io/hermes-web-agency/
 - Custo de hospedagem: **R$ 0**
@@ -11,27 +11,81 @@ Uma agência de sites feita de **seis agentes de IA** que rodam dentro do [Herme
 
 ---
 
+## O que mudou na v2
+
+A v1 fazia sites bonitos, mas todos pareciam o mesmo template: mesma paleta, mesma fonte, mesmo herói, pouca personalização e nenhum processo de SEO ou performance. A v2 ataca isso na raiz:
+
+- **Direção de arte única.** O `pick_style.py` escolhe, de forma determinística, um entre **12 arquétipos**, **18 paletas OKLCH**, **35 pares tipográficos**, layouts, motivos gráficos, texturas, tier de movimento e orçamento de dados.
+- **Movimento é opção.** Quatro tiers: **0** estático, **1** sutil, **2** expressivo, **3** cinematográfico. O tier é decidido no briefing e o dev implementa exatamente ele.
+- **SEO de verdade.** Pesquisa de intenção, mapa de palavras-chave por página, title/description/H1 únicos, Open Graph, JSON-LD, links internos, `robots.txt`, `sitemap.xml` e `canonical` na publicação.
+- **Economia de dados.** Budget **leve** (≤700 KB), **padrão** (≤1,8 MB) ou **rico** (≤4 MB), medido por `audit_site.py` e cobrado no QA.
+- **Starter neutro.** O template não tem mais identidade fixa nem provas fictícias: ele recebe tokens e fontes da direção gerada.
+
 ## O time
 
 | # | Bot | Perfil | Entrega |
 |---|-----|--------|---------|
-| 01 | **Diretor de Projeto** | `diretor-projeto` | `brief.md`, `plano.md`, critérios de aceite |
-| 02 | **Estrategista de Copy** | `estrategista-copy` | `copy.md`, sitemap, SEO |
-| 03 | **Designer de UI** | `designer-ui` | `design.md`, tokens, movimento |
-| 04 | **Dev Front-end** | `dev-frontend` | `site/` (HTML + CSS + JS) |
-| 05 | **QA Web** | `qa-web` | `qa-report.md` com veredito |
-| 06 | **Publicador de Pages** | `publicador-pages` | `publish.json`, URL com HTTP 200 |
+| 01 | **Diretor de Projeto** | `diretor-projeto` | `brief.md`, `plano.md`, `design-direction.md`, critérios de aceite |
+| 02 | **Estrategista de Copy** | `estrategista-copy` | `copy.md`, mapa de keywords, plano de JSON-LD |
+| 03 | **Designer de UI** | `designer-ui` | `design.md`, tokens, movimento, budget |
+| 04 | **Dev Front-end** | `dev-frontend` | `site/` (HTML + CSS + JS) com SEO e performance |
+| 05 | **QA Web** | `qa-web` | `qa-report.md` com veredito e métricas |
+| 06 | **Publicador de Pages** | `publicador-pages` | `publish.json`, canonical/OG, robots/sitemap, URL com HTTP 200 |
 
 Nenhum bot faz o trabalho do outro. O Diretor **não** desenha; o Designer **não** programa; o QA **não** edita; o Publicador **não** aprova.
 
 ## O fluxo
 
 ```
-briefing → plano → copy → design → build → QA → publicação
-   DP        DP      EC      DU      DF     QW      PP
+briefing → direção → plano + keywords → copy → design → build → QA → publicação
+   DP         DP            DP/EC         EC      DU       DF     QW       PP
 ```
 
 Cada passagem de bastão usa `message_agent` e aponta para arquivos no projeto — nunca para texto solto no chat. Se o QA reprova, o projeto volta ao Dev com o relatório e o prazo.
+
+## Identidade, movimento e dados
+
+### Direção de arte
+
+```bash
+python skill/scripts/pick_style.py clinica-vida --write design-direction.md
+python skill/scripts/pick_style.py clinica-vida --vibe saude --motion 1 --budget leve
+python skill/scripts/pick_style.py clinica-vida --archetype editorial --seed b
+python skill/scripts/pick_style.py --list
+```
+
+O gerador escolhe arquétipo, paleta (com contraste AA conferido), tipografia, layout, motivo, textura, tier de movimento e budget. Dois projetos com a mesma paleta base ainda variam o matiz do acento.
+
+### Tiers de movimento
+
+| Tier | Nome | O que entra |
+|---|---|---|
+| 0 | Estático | só `:hover`, `:focus-visible` e transições de 120–180 ms |
+| 1 | Sutil | fade/translate, stagger, CSS + `IntersectionObserver` |
+| 2 | Expressivo | scroll-driven, marquee, tilt, contador, no máximo 1 lib leve |
+| 3 | Cinematográfico | cena pinada, scrub, parallax, lib após o LCP, fallback estático |
+
+Todos respeitam `prefers-reduced-motion` e `prefers-reduced-data`/`Save-Data`.
+
+### Budget de dados
+
+| Budget | Total | JS | CSS | Imagens | Requisições |
+|---|---|---|---|---|---|
+| Leve | ≤700 KB | ≤60 KB | ≤60 KB | ≤500 KB | ≤12 |
+| Padrão | ≤1,8 MB | ≤150 KB | ≤120 KB | ≤1,4 MB | ≤25 |
+| Rico | ≤4 MB | ≤400 KB | ≤200 KB | ≤3,2 MB | ≤40 |
+
+## SEO
+
+O pipeline cobre:
+
+- pesquisa de intenção (informacional, comercial, transacional, local, navegacional);
+- mapa de keywords por página, sem canibalização;
+- `title` (50–60), `description` (140–160), um `<h1>`, headings em ordem;
+- Open Graph + Twitter Card;
+- JSON-LD (`Organization`, `LocalBusiness`, `Service`, `FAQPage`, `BreadcrumbList`, `Article`, `Product`) sem dados inventados;
+- links internos com âncora descritiva, `alt` específico e `404.html`;
+- `canonical`, `og:url`, `robots.txt` e `sitemap.xml` injetados na publicação com a URL final.
 
 ## A skill `web-agency`
 
@@ -39,35 +93,46 @@ O conhecimento do time fica versionado em [`skill/`](skill/):
 
 ```
 skill/
-├── SKILL.md                     # o guia central
+├── SKILL.md                     # guia central v2
 ├── references/
+│   ├── art-direction.md         # anti-repetição, 12 arquétipos, 7 eixos
+│   ├── motion-tiers.md          # tiers 0–3, reduced-motion/data, QA
+│   ├── seo-content.md           # keywords, on-page, JSON-LD, SEO local
+│   ├── performance-data.md      # budgets, imagens, fontes, JS, terceiros
 │   ├── design-principles.md     # hierarquia, tipografia, cor, espaço
-│   ├── animation-playbook.md    # scroll-driven, view transitions, motion
+│   ├── animation-playbook.md    # receitas de animação
 │   ├── inspiration-and-trends.md
 │   ├── free-resources.md        # fontes, ícones, imagens, licenças
 │   ├── github-pages.md          # limites, caminhos, domínio
-│   └── qa-checklist.md
+│   └── qa-checklist.md          # identidade, SEO, performance, movimento
 ├── templates/
 │   ├── brief.md  plano.md  copy.md  design.md  qa-report.md
-│   └── site-starter/            # HTML + CSS + JS prontos e auditados
+│   └── site-starter/            # base neutra com @tokens e @fonts
 └── scripts/
-    ├── new_site.py              # cria a pasta do projeto
-    ├── audit_site.py            # audita HTML, links, alt, headings
+    ├── pick_style.py            # direção de arte única
+    ├── new_site.py              # cria o projeto e injeta a direção
+    ├── audit_site.py            # SEO, peso, budget, movimento, links
     ├── screenshot.py            # capturas desktop/mobile, claro/escuro
-    ├── publish_pages.py         # cria repo público, push, ativa Pages
+    ├── publish_pages.py         # canonical/OG, robots/sitemap, Pages
     └── install_gh.py            # instala o GitHub CLI portátil
 ```
 
 ## Começar
 
 ```bash
-# 1. novo projeto a partir do starter
-python skill/scripts/new_site.py meu-site
+# 1. direção de arte única
+python skill/scripts/pick_style.py meu-site --write design-direction.md
 
-# 2. auditar antes de publicar
-python skill/scripts/audit_site.py projects/meu-site/site
+# 2. novo projeto com movimento e budget
+python skill/scripts/new_site.py --name meu-site --keyword "termo principal" --motion 1 --budget leve
 
-# 3. publicar no GitHub Pages
+# 3. auditar SEO, peso e movimento
+python skill/scripts/audit_site.py projects/meu-site/site --keyword "termo principal" --budget leve --motion 1
+
+# 4. capturas
+python skill/scripts/screenshot.py projects/meu-site/site/index.html --widths 375 768 1280 --both
+
+# 5. publicar no GitHub Pages
 python skill/scripts/publish_pages.py projects/meu-site/site --repo meu-site
 ```
 
@@ -75,11 +140,12 @@ Requisitos: Python 3.11+, `git` e o GitHub CLI autenticado (`gh auth login --web
 
 ## Como o site é publicado
 
-1. O Publicador cria um repositório **público** na sua conta.
-2. Faz o push do conteúdo de `site/`.
-3. Ativa o GitHub Pages pelo branch `main` (pasta `/`).
-4. Aguarda o build e confirma **HTTP 200** na URL.
-5. Grava `publish.json` com `repo`, `pages_url` e o horário.
+1. O Publicador confere o QA aprovado.
+2. Injeta `canonical` e `og:url` absolutos em cada página e converte `og:image` em absoluta.
+3. Gera `robots.txt` e `sitemap.xml` com a URL final.
+4. Cria um repositório **público** na sua conta, faz o push de `site/` e ativa o Pages no branch `main` (pasta `/`).
+5. Aguarda o build e confirma **HTTP 200** na home, no `robots.txt` e no `sitemap.xml`.
+6. Grava `publish.json` com `repo`, `pages_url`, `seo` e o status das verificações.
 
 O site fica em `https://<usuario>.github.io/<repo>/`. Todos os caminhos são relativos, então funciona também em subpasta. Um arquivo `.nojekyll` desliga o Jekyll e preserva pastas com `_`.
 

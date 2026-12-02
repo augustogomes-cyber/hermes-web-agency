@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Hermes Web Agency — seis bots, um site publicado">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Hermes Web Agency — seis bots, um site com identidade">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0d12"/>
@@ -18,8 +18,8 @@
   <rect width="1200" height="630" fill="url(#glow2)"/>
   <text x="80" y="250" fill="#a7acb8" font-family="Arial, sans-serif" font-size="26" letter-spacing="6">HERMES WEB AGENCY</text>
   <text x="80" y="365" fill="#f7f4ec" font-family="Georgia, serif" font-size="104" letter-spacing="-4">Seis bots.</text>
-  <text x="80" y="475" fill="#c6ff4a" font-family="Georgia, serif" font-style="italic" font-size="104" letter-spacing="-4">Um site publicado.</text>
-  <text x="84" y="545" fill="#a7acb8" font-family="Arial, sans-serif" font-size="27">Estratégia, copy, design, código, QA e GitHub Pages.</text>
+  <text x="80" y="475" fill="#c6ff4a" font-family="Georgia, serif" font-style="italic" font-size="104" letter-spacing="-4">Um site com identidade.</text>
+  <text x="84" y="545" fill="#a7acb8" font-family="Arial, sans-serif" font-size="27">Direção de arte, movimento, SEO e performance.</text>
   <g fill="none" stroke="#c6ff4a" stroke-opacity=".35">
     <circle cx="1010" cy="330" r="150" stroke-dasharray="6 10"/>
     <circle cx="1010" cy="330" r="90" stroke-opacity=".3"/>

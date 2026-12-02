@@ -1,5 +1,7 @@
 # Playbook de animações para sites (grátis)
 
+> Este é um **catálogo**, não uma checklist. O tier de movimento escolhido no briefing define o que entra: 0 (sem), 1 (sutil), 2 (expressivo), 3 (cinematográfico). Veja `motion-tiers.md`. Não repita a mesma assinatura em todos os projetos.
+
 Regra número um: **movimento serve à compreensão**. Se a animação não guia, confirma ou dá ritmo, remova.
 
 ## 1. Fundamentos
@@ -218,6 +220,8 @@ Lenis pode piorar acessibilidade se usado sem cuidado. Respeite `prefers-reduced
 ## 6. Acessibilidade e movimento
 
 - `prefers-reduced-motion: reduce` desliga parallax, marquee, autoplay e transições longas.
+- `prefers-reduced-data: reduce` e `Save-Data` desligam lib de animação, vídeo e WebGL.
+- No tier 0, não existe animação de entrada: só foco e hover essenciais.
 - Não use piscar mais de 3 vezes por segundo.
 - Não esconda conteúdo atrás de animação que só roda no hover.
 - Se a animação durar mais de 5 s, ofereça pausa.

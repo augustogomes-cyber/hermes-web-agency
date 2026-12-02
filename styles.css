@@ -1193,3 +1193,17 @@
 @media (max-width: 980px) {
   .skill-grid, .publish { grid-template-columns: 1fr; }
 }
+
+@media (prefers-reduced-data: reduce) {
+  .grain,
+  .marquee,
+  .hero__bg,
+  .orb {
+    display: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

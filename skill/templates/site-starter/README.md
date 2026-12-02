@@ -1,44 +1,57 @@
-# {{PROJECT_NAME}}
+# {{PROJECT_NAME}} — site
 
-Site estático criado pela Hermes Web Agency.
+Este é o site do projeto **{{PROJECT_NAME}}**, criado com a skill `web-agency`.
 
-## Como ver
+## O que tem aqui
 
-Abra `index.html` no navegador ou rode um servidor local:
-
-```bash
-python -m http.server 8000
+```
+index.html      # página principal (HTML semântico + SEO)
+styles.css      # tokens, layout, componentes e movimento por tier
+script.js       # menu, reveal e progresso (tier-aware)
+404.html        # página de erro (noindex)
+assets/         # favicon, OG image e imagens do projeto
+.nojekyll       # desliga o Jekyll no GitHub Pages
 ```
 
-Acesse `http://localhost:8000/`.
+## Antes de publicar
 
-## Estrutura
-
-- `index.html` — conteúdo e metadados
-- `styles.css` — tokens, layout, componentes e movimento
-- `script.js` — reveal, progresso de rolagem e botão magnético
-- `assets/` — favicon e imagem de compartilhamento
-- `.nojekyll` — necessário para o GitHub Pages
-
-## Personalizar
-
-1. Troque o nome, os textos e os links de contato no `index.html`.
-2. Ajuste as cores em `:root` no `styles.css` (tokens `--accent`, `--coral`, `--bg`).
-3. Troque as fontes no `<link>` do Google Fonts e em `--font-display` / `--font-sans`.
-4. Substitua `assets/og.svg` por uma imagem 1200×630 (PNG/JPG) quando possível.
-5. Rode a auditoria e as capturas antes de publicar.
-
-## Verificar
+1. Substitua os textos entre `[colchetes]` pela copy real de `copy.md`.
+2. Rode a auditoria:
 
 ```bash
-python ../skill/scripts/audit_site.py .
-python ../skill/scripts/screenshot.py index.html --widths 375 768 1280 --both
+python <skill>/scripts/audit_site.py . --keyword "termo principal" --budget padrao --motion 1
 ```
 
-## Publicar
+3. Capture as telas:
 
 ```bash
-python ../skill/scripts/publish_pages.py --site . --repo {{PROJECT_SLUG}}
+python <skill>/scripts/screenshot.py index.html --widths 375 768 1280 --both
 ```
 
-O script cria o repositório público, faz push e ativa o GitHub Pages.
+4. Publique:
+
+```bash
+python <skill>/scripts/publish_pages.py --site . --repo <nome-do-repo>
+```
+
+## Identidade
+
+Os tokens de cor, tipografia, raio e movimento ficam no bloco `@tokens` de `styles.css`. As fontes ficam no bloco `@fonts` de `index.html`. A direção completa está em `../design-direction.md`.
+
+**Não volte ao visual padrão do starter.** Se mudar a direção, registre o motivo em `../design.md`.
+
+## Movimento
+
+O tier está em `<html data-motion="...">`:
+
+- `0` — sem animação de entrada; só foco e hover.
+- `1` — fade/translate curto com IntersectionObserver.
+- `2` — reveal + barra de progresso + uma microinteração.
+- `3` — ambientação e espaço para uma cena mais elaborada.
+
+`prefers-reduced-motion` e `prefers-reduced-data` são respeitados no CSS e no JS.
+
+## Links
+
+- Site: {{SITE_URL}}
+- Repositório: {{REPO_URL}}

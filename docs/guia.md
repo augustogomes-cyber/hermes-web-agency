@@ -7,7 +7,7 @@ Como pedir um site para a agência e o que esperar em cada etapa.
 Você precisa de:
 
 - Hermes instalado e funcionando.
-- Os 9 perfis (6 de site + 3 de vídeo) com a skill `web-agency` instalada.
+- Os 6 perfis de site com a skill `web-agency` instalada.
 - `git` disponível.
 - GitHub CLI autenticado: `gh auth login --web`.
 

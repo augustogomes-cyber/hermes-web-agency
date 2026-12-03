@@ -26,7 +26,7 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 | Item | Padrão |
 |---|---|
 | Pasta de trabalho | `%LOCALAPPDATA%\hermes\web-agency\projects\<slug>\` |
-| Criar projeto | `python ${HERMES_SKILL_DIR}/scripts/new_site.py --name <slug> --title "<Nome>" --keyword "<termo>"` |
+| Criar projeto | `python ${HERMES_SKILL_DIR}/scripts/new_site.py --name <slug> --title "<Nome>" --keyword "<termo>"` — o script cria `<dest>/<slug>/`; `--dest` é a **pasta-pai** (padrão `...\projects`), nunca a pasta do projeto |
 | Direção de arte | `python ${HERMES_SKILL_DIR}/scripts/pick_style.py <slug> --avoid-recent <projects> --write design-direction.md` |
 | Auditar | `python ${HERMES_SKILL_DIR}/scripts/audit_site.py <site> --keyword "<termo>" --budget padrao --motion 1` |
 | Capturas | `python ${HERMES_SKILL_DIR}/scripts/screenshot.py index.html --widths 375 768 1280 --both` |
@@ -131,7 +131,7 @@ HANDOFF: kanban_complete(summary=..., metadata={...}, artifacts=[...])"""
 3. **Pesquisa e copy.** Expanda palavras-chave por intenção (informacional, comercial, transacional, local), monte o mapa de keywords por página, escreva o texto real e o plano de dados estruturados. Grave `copy.md`. Veja `references/seo-content.md`.
 4. **Direção de arte.** Rode `pick_style.py` para gerar uma direção única (arquétipo, paleta, tipografia, layout, **fundo**, **composição**, **assinatura**, tier de movimento e budget). O script lê os últimos 3 projetos e tenta não repetir. Gere 2–3 opções quando o cliente estiver aberto; escolha uma e registre em `design-direction.md` + `design.md`. Veja `references/art-direction.md` e `references/backgrounds.md`.
 5. **Design.** Refine a direção: tokens OKLCH, escala tipográfica, grid, componentes, estados, coreografia de movimento, fundo/composição/assinatura e orçamento de dados. Se o tier for 0, **não invente animação**: use um fundo estático e assinatura `none`. Grave `design.md`.
-6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. O `new_site.py` já injeta fundo, composição e assinatura no starter; ajuste o HTML/CSS/JS e implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`.
+6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. O `new_site.py` já injeta fundo, composição e assinatura no starter; ajuste o HTML/CSS/JS e implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`. **Em projeto que já existe, não passe a pasta do projeto como `--dest`:** o script cria `<dest>/<slug>/` e aninha tudo. Rode da pasta-pai ou copie `templates/site-starter/` para o `site/` existente.
 7. **Hardening.** Rode `audit_site.py --keyword ... --budget ... --motion ...`. Corrija erros e avisos de SEO, performance, acessibilidade e movimento. Meça o peso real. Veja `references/performance-data.md`.
 8. **QA.** Capturas em 375/768/1280 nos dois temas, teclado, contraste, links, formulário, Lighthouse mobile, redução de movimento e de dados. Grave `qa-report.md` com veredito e métricas.
 9. **Publicação.** Rode `publish_pages.py`. Ele injeta `canonical`/`og:url`, gera `robots.txt` e `sitemap.xml` com a URL final, ativa o Pages e confirma HTTP 200. Grave `publish.json`.

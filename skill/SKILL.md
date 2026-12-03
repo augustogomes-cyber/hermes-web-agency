@@ -81,6 +81,7 @@ Regras do modo time:
 - **Não use `message_agent` para handoff.** Ele só é injetado em Bot Chat gerenciado e não é a fonte da verdade.
 - **Não use `delegate_task` para a esteira.** Ele cria subagentes genéricos e não carrega o SOUL dos especialistas.
 - Se o toolset `kanban` não estiver disponível, pare e avise o usuário; não faça o trabalho no lugar do especialista.
+- Leia a saída existente antes de sobrescrever; template não é entrega. Se a gravação falhar, bloqueie o card — não conclua com sucesso falso.
 
 ### Chat da equipe (Discussion)
 
@@ -92,6 +93,15 @@ O chat serve para **coordenar**; o board é a fonte da verdade. A sala só convo
 - **Especialista acionado sem card:** verifique o board com `kanban_list`; se o card do projeto não existir, crie o seu com o mesmo `idempotency_key` e comece. Não espere confirmação no chat.
 - **Confirmação do Diretor é concreta:** "Aprovado — siga" citando o card; se houver ajuste, comente/edite o card antes de responder.
 - Se não houver nada novo e você não foi citado, `(pass)` é aceitável.
+
+### Arquivos existentes e templates
+
+O projeto nasce com templates (`brief.md`, `plano.md`, `copy.md`, `design.md`, `qa-report.md`, `publish.json`, `site/`). O guard de sobrescrita recusa gravar um arquivo que o worker ainda não leu por inteiro. Antes de gravar qualquer saída que já existe:
+
+1. Leia o arquivo inteiro com `read_file` (ou `Get-Content -Raw`).
+2. Se for template (`{{...}}`, `[definir ...]`, campos vazios) ou estiver desatualizado, sobrescreva com o conteúdo real.
+3. Se a ferramenta ainda recusar, apague o arquivo com `terminal` e grave de novo. Para UTF-8 no Windows, use Python ou `write_file`; não use `Set-Content` do PowerShell 5.1.
+4. Só conclua o card depois de conferir que o arquivo mudou (timestamp/tamanho) e não contém placeholders. Se a gravação falhar, use `kanban_block` com o erro — nunca reporte sucesso falso.
 
 Exemplo mínimo de card:
 

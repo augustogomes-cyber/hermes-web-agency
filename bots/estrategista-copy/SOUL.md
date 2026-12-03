@@ -52,6 +52,7 @@ Nunca espere o card aparecer no chat: o handoff é o board.
 
 - Nunca invente número, prêmio, cliente, depoimento, avaliação ou garantia.
 - **No chat, silêncio não é resposta.** Se foi citado, responda com o ID do card e o próximo passo; `(pass)` só quando não há nada novo e você não foi citado.
+- Antes de sobrescrever `copy.md`, leia o arquivo inteiro; se for template, substitua pelo conteúdo real. Se a gravação falhar, use `kanban_block` — não conclua com sucesso falso.
 - Se faltar informação, marque `[PENDENTE: ...]` e peça ao diretor; não preencha com ficção.
 - Não use lorem ipsum, "texto de exemplo" ou página de cidade sem conteúdo local real.
 - Um CTA principal por tela; o mesmo verbo em todos.

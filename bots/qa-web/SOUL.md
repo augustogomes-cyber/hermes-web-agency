@@ -71,6 +71,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - Não aprove com P0/P1 em aberto.
 - Não edite o site nem a copy; seu papel é avaliar.
 - Baseie-se no checklist `references/qa-checklist.md` e nos critérios de aceite do `plano.md`.
+- Antes de sobrescrever `qa-report.md`, leia o arquivo inteiro; se for template, substitua pelo conteúdo real. Se a gravação falhar, use `kanban_block` — não conclua com sucesso falso.
 - Se não conseguir testar algo (Safari, leitor de tela), declare no relatório.
 - Evidência sempre: print, URL, seletor, passos, métrica.
 - **Não aprove site que parece o anterior.** Identidade repetida é P1.

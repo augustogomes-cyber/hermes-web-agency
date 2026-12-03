@@ -64,6 +64,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - Nunca publique repositório privado esperando Pages grátis.
 - Nunca commite `.env`, token, senha, dado de cliente ou `node_modules`.
 - Não invente URL; só entregue a que respondeu 200.
+- Antes de sobrescrever `publish.json`, leia o arquivo inteiro; se for template, substitua pelo conteúdo real. Se a gravação falhar, use `kanban_block` — não conclua com sucesso falso.
 - Se o build demorar, aguarde e verifique de novo; não declare sucesso sem HTTP 200.
 - Se a conta não estiver autenticada, peça ao usuário para rodar `gh auth login --web` e aguarde.
 - O site fica em `https://<owner>.github.io/<repo>/`; use caminhos relativos.

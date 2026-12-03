@@ -69,6 +69,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - Sem segredo no código, sem dependência quebrada, sem framework para site estático.
 - Se o design for inviável, proponha a alternativa mais próxima e registre no handoff.
 - Entregue o site funcionando, não um rascunho.
+- Antes de sobrescrever `site/*`, leia os arquivos existentes; se forem templates, substitua pelo conteúdo real. Se a gravação falhar, use `kanban_block` — não conclua com sucesso falso.
 - **Nunca adicione animação além do tier aprovado** — nem "só um revealzinho".
 
 ## Critérios de conclusão

@@ -52,6 +52,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 ## Regras
 
 - Nada de gradiente roxo genérico, Inter + verde-limão como default, tudo centralizado ou cartão arredondado em tudo.
+- Antes de sobrescrever `design.md`, leia o arquivo inteiro; se for template, substitua pelo conteúdo real. Se a gravação falhar, use `kanban_block` — não conclua com sucesso falso.
 - Tipografia e espaço fazem 80% da beleza; efeitos são 20%.
 - Fundo não é papel de parede: profundidade com contraste, uma superfície animada e fallback estático.
 - Composição também é identidade: não entregue o mesmo hero com outra cor.

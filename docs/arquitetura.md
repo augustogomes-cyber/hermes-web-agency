@@ -83,6 +83,10 @@ O chat é canal de **coordenação**; o board continua sendo a fonte da verdade.
 - Se um especialista for acionado sem card, ele verifica o board com `kanban_list` e cria o próprio card com o mesmo `idempotency_key`, em vez de esperar confirmação no chat.
 - A confirmação do Diretor é concreta ("Aprovado — siga", citando o card); se houver ajuste, o card é comentado/editado antes da resposta.
 
+### Arquivos existentes e templates
+
+O projeto nasce com templates (`brief.md`, `plano.md`, `copy.md`, `design.md`, `qa-report.md`, `publish.json`, `site/`). O guard de sobrescrita recusa gravar um arquivo que o worker ainda não leu por inteiro. Por isso, antes de gravar uma saída existente, o worker lê o arquivo completo, substitui o template (`{{...}}`, `[definir ...]`, campos vazios) pelo conteúdo real e confere timestamp/tamanho. Se a gravação falhar, o card é bloqueado com o erro — nunca concluído com sucesso falso. O Diretor confere o artefato no disco antes de liberar a próxima etapa.
+
 ## Workspace
 
 ```

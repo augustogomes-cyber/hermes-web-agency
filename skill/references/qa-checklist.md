@@ -16,7 +16,11 @@ Use antes de publicar. Marque **P0** (bloqueia entrega), **P1** (corrige antes s
 ## 2. Identidade e visual
 
 - [ ] Conceito identificável em 3 segundos.
-- [ ] Arquétipo, paleta, tipografia, layout e motivo não repetem o último projeto.
+- [ ] Arquétipo, paleta, tipografia, layout, fundo, composição e assinatura não repetem o último projeto.
+- [ ] Pelo menos 4 dos 8 eixos diferem de cada um dos últimos 3 projetos.
+- [ ] A composição do hero e dos cards é diferente da do projeto anterior (não é o mesmo esqueleto com outra cor).
+- [ ] O fundo combina com o arquétipo e não é o mesmo de todos os sites.
+- [ ] A assinatura é uma só (ou `none`) e aparece com moderação.
 - [ ] Dá para descrever a identidade em uma frase sem "moderno" ou "clean".
 - [ ] Paleta com no máximo 5 cores + acento.
 - [ ] Tipografia com no máximo 2 famílias e 3–4 pesos.
@@ -25,6 +29,7 @@ Use antes de publicar. Marque **P0** (bloqueia entrega), **P1** (corrige antes s
 - [ ] Imagens tratadas (mesma temperatura/contraste).
 - [ ] Ícones do mesmo conjunto; sem emoji na interface.
 - [ ] Nada cortado, sobreposto ou desalinhado.
+- [ ] Texto sobre fundo animado mantém contraste AA no ponto mais claro e no mais escuro.
 - [ ] Dois prints de projetos diferentes lado a lado não parecem a mesma marca.
 
 ## 3. Responsivo
@@ -51,6 +56,8 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Botões com `type` correto e nome acessível.
 - [ ] `prefers-reduced-motion` respeitado.
 - [ ] `prefers-reduced-data` respeitado quando há vídeo/lib.
+- [ ] Fundo decorativo é `aria-hidden="true"` e `pointer-events: none`.
+- [ ] Canvas/vídeo do fundo some com `prefers-reduced-motion`/`reduced-data`.
 - [ ] Zoom 200% sem perda de conteúdo.
 - [ ] Skip link para o conteúdo.
 - [ ] Vídeo/áudio com controles e sem autoplay com som.
@@ -62,7 +69,10 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Tier 1: só CSS/IntersectionObserver, sem lib.
 - [ ] Tier 2: no máximo 1 lib leve.
 - [ ] Tier 3: lib após LCP, fallback estático, reduced-data.
-- [ ] `prefers-reduced-motion` desliga entrada, parallax e marquee.
+- [ ] Fundo compatível com o tier: estático em 0; CSS lento em 1; canvas/vídeo só em 2/3.
+- [ ] Uma única superfície animada (fundo + assinatura não competem).
+- [ ] Assinatura dentro do tier mínimo (`tilt`/`parallax` só em 2+).
+- [ ] `prefers-reduced-motion` desliga entrada, parallax, marquee e fundo.
 - [ ] Sem scroll hijack, sem autoplay com som, sem animação de 2 s no hover.
 - [ ] 60 fps no celular (ou justificativa).
 
@@ -79,6 +89,7 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] JS mínimo; sem biblioteca para o que CSS resolve.
 - [ ] Sem `@import` no CSS.
 - [ ] Sem autoplay de vídeo com som.
+- [ ] Fundo ≤ 6 KB de CSS e ≤ 4 KB de JS; canvas pausa em `document.hidden`.
 - [ ] `prefers-reduced-data` / `Save-Data` tratados.
 - [ ] Sem console errors.
 - [ ] Lighthouse mobile: Performance ≥ 90 (ou justificar).

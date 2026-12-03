@@ -46,6 +46,9 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 - **Contraste:** texto normal 4,5:1; texto grande 3:1; bordas de campo 3:1. Confira nos dois temas.
 - **Dark mode não é inverter.** Reduza saturação, use superfícies em vez de preto puro, cuide de sombras e imagens.
 - **Evite:** gradiente arco-íris sem conceito, roxo/preto genérico de IA, texto cinza claro em fundo branco.
+- **Profundidade:** o fundo pode ter 2–4 camadas (gradiente, grão, forma, luz), mas o texto continua sendo o foco.
+- **Gradiente com textura** parece caro; gradiente liso em tela cheia parece template.
+- **Uma superfície animada por site.** Fundo, hero ou assinatura — não os três competindo.
 
 ## 5. Layout
 
@@ -56,6 +59,9 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 - **Above the fold:** promessa clara + prova + ação. Não esconda o valor atrás de animação.
 - **Seções:** cada uma responde uma pergunta. Não empilhe blocos sem narrativa.
 - **Bordas e raios:** escolha um sistema (ex.: 4/8/16 px) e mantenha. Não misture cápsula com quadrado sem razão.
+- **Composição é estrutura, não cor.** Varie o hero e os cards: `split`, `centered`, `asymmetric`, `poster`, `bento` ou `editorial`. A ordem do DOM continua a mesma.
+- **Ritmo:** alterne seções cheias e vazias, claras e escuras, largas e estreitas. Um site com seis blocos idênticos parece template mesmo com boa tipografia.
+- **Grid quebrado com intenção:** um elemento pode invadir a coluna ao lado, mas o texto nunca perde a linha de leitura.
 
 ## 6. Imagem e ícone
 
@@ -117,6 +123,9 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 - [ ] A tipografia tem contraste real entre display e texto?
 - [ ] Há respiro suficiente entre seções?
 - [ ] Uma imagem/ilustração forte conduz a narrativa?
+- [ ] O fundo tem profundidade sem competir com o texto?
+- [ ] A composição do hero e dos cards é diferente da do último projeto?
+- [ ] A assinatura é uma só (ou `none`) e respeita o tier?
 - [ ] O movimento tem propósito e não atrapalha a leitura?
 - [ ] O mobile foi desenhado, não só encolhido?
 - [ ] O conteúdo tem prova real (número, nome, case)?
@@ -125,6 +134,8 @@ Sem conceito, o resultado vira "mais um gradiente roxo com cartões arredondados
 ## 12. Anti-padrões de site gerado por IA
 
 - O mesmo starter/identidade em todos os projetos.
+- O mesmo esqueleto de hero e cards com outra paleta.
+- Fundo animado atrás de texto sem contraste.
 - Gradiente roxo/azul sem relação com a marca.
 - Inter + verde-limão como default.
 - Tudo centralizado, tudo com o mesmo peso.

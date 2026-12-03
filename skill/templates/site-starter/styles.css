@@ -873,6 +873,7 @@
   .menu-toggle,
   .grain,
   .scroll-progress,
+  .bg-art,
   .hero__art,
   .cta {
     display: none;
@@ -881,5 +882,60 @@
   body {
     background: #fff;
     color: #000;
+  }
+}
+
+/* ---------- fundo, composição e assinatura ----------
+   Os blocos marcados são preenchidos por new_site.py com a direção de arte
+   escolhida. O fundo fica atrás do conteúdo; o HTML continua na ordem certa. */
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: transparent;
+}
+
+.bg-art {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.bg-art * {
+  pointer-events: none;
+}
+
+/* @background-css:start */
+/* @background-css:end */
+
+/* @composition-css:start */
+/* @composition-css:end */
+
+/* @signature-css:start */
+/* @signature-css:end */
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-art *,
+  .bg-art *::before,
+  .bg-art *::after,
+  .signature,
+  .signature * {
+    animation: none !important;
+  }
+
+  .bg-art__marquee,
+  .signature__track {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-data: reduce) {
+  .bg-art [data-heavy] {
+    display: none !important;
   }
 }

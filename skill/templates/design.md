@@ -9,6 +9,9 @@
 - Paleta: {{PALETTE_NAME}}
 - Tipografia: {{TYPE_PAIR}}
 - Layout: {{LAYOUT}}
+- Fundo: {{BACKGROUND_NAME}}
+- Composição: {{COMPOSITION_NAME}}
+- Assinatura: {{SIGNATURE_NAME}}
 - Motivo gráfico: {{MOTIF}}
 - Movimento: tier {{MOTION_TIER}} — {{MOTION_SIGNATURE}}
 - Budget de dados: {{DATA_BUDGET}}
@@ -32,6 +35,9 @@
 | Paleta |  |  |  |
 | Tipografia |  |  |  |
 | Layout |  |  |  |
+| Fundo |  |  |  |
+| Composição |  |  |  |
+| Assinatura |  |  |  |
 | Motivo |  |  |  |
 | Movimento |  |  |  |
 
@@ -78,7 +84,23 @@ Contraste conferido: texto/fundo ___; muted/fundo ___; acento/fundo ___; texto/a
 | Formulário | erro, sucesso, loading | Labels visíveis |
 | Footer | links, legal | Contato claro |
 
-## 6. Movimento (coreografia)
+## 6. Fundo, composição e assinatura
+
+- **Fundo:** {{BACKGROUND_NAME}}
+  - Por que combina com a marca:
+  - Camadas/cores usadas:
+  - Fallback estático (sem movimento):
+- **Composição:** {{COMPOSITION_NAME}}
+  - O que muda no hero:
+  - O que muda nos cards e no ritmo das seções:
+  - Ordem de leitura preservada? [ ] sim
+- **Assinatura:** {{SIGNATURE_NAME}}
+  - Onde aparece:
+  - Uma só no site? [ ] sim
+
+Regras: uma única superfície animada; texto em painel se o contraste oscilar; `prefers-reduced-motion` desliga o movimento; `prefers-reduced-data` esconde canvas/vídeo; o fundo é `aria-hidden="true"` e `pointer-events: none`.
+
+## 7. Movimento (coreografia)
 
 - **Tier escolhido:** {{MOTION_TIER}} — {{MOTION_SIGNATURE}}
 - Técnicas permitidas:
@@ -98,7 +120,7 @@ Contraste conferido: texto/fundo ___; muted/fundo ___; acento/fundo ___; texto/a
 - `prefers-reduced-data`: desliga lib, vídeo e textura pesada.
 - Teste em CPU 4× e 4G.
 
-## 7. Performance e dados
+## 8. Performance e dados
 
 | Item | Budget | Como garantir |
 |---|---|---|
@@ -117,7 +139,7 @@ Contraste conferido: texto/fundo ___; muted/fundo ___; acento/fundo ___; texto/a
 - Estratégia de fonte:
 - Terceiros justificados:
 
-## 8. Responsivo
+## 9. Responsivo
 
 | Breakpoint | Mudança |
 |---|---|
@@ -126,7 +148,7 @@ Contraste conferido: texto/fundo ___; muted/fundo ___; acento/fundo ___; texto/a
 | 768–1024 | 2 colunas em features |
 | > 1024 | grid 12 col, hero assimétrico |
 
-## 9. Acessibilidade
+## 10. Acessibilidade
 
 - Contraste AA nos dois temas.
 - Foco visível com `outline` de 3 px.
@@ -135,12 +157,15 @@ Contraste conferido: texto/fundo ___; muted/fundo ___; acento/fundo ___; texto/a
 - Formulário com label e erro.
 - Skip link.
 
-## 10. Aprovação
+## 11. Aprovação
 
 - [ ] Conceito aprovado
 - [ ] Direção diferente dos últimos projetos
 - [ ] Paleta aprovada
 - [ ] Tipografia aprovada
 - [ ] Layout aprovado
+- [ ] Fundo aprovado
+- [ ] Composição aprovada
+- [ ] Assinatura aprovada
 - [ ] Movimento (tier) aprovado
 - [ ] Budget aprovado

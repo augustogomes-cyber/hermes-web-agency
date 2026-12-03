@@ -15,8 +15,9 @@ Uma agência de sites feita de **seis agentes de IA** que rodam dentro do [Herme
 
 A v1 fazia sites bonitos, mas todos pareciam o mesmo template: mesma paleta, mesma fonte, mesmo herói, pouca personalização e nenhum processo de SEO ou performance. A v2 ataca isso na raiz:
 
-- **Direção de arte única.** O `pick_style.py` escolhe, de forma determinística, um entre **12 arquétipos**, **18 paletas OKLCH**, **35 pares tipográficos**, layouts, motivos gráficos, texturas, tier de movimento e orçamento de dados.
-- **Movimento é opção.** Quatro tiers: **0** estático, **1** sutil, **2** expressivo, **3** cinematográfico. O tier é decidido no briefing e o dev implementa exatamente ele.
+- **Direção de arte única.** O `pick_style.py` escolhe, de forma determinística, um entre **12 arquétipos**, **18 paletas OKLCH**, **35 pares tipográficos**, layouts, motivos, **12 fundos**, **6 composições estruturais** e **6 assinaturas de interação**, além do tier de movimento e do orçamento de dados.
+- **Variedade de verdade.** O motor compara **8 eixos** com os últimos 3 projetos e exige pelo menos 4 diferentes de cada um. Não é só trocar a cor: o esqueleto do hero e dos cards também muda.
+- **Movimento é opção.** Quatro tiers: **0** estático, **1** sutil, **2** expressivo, **3** cinematográfico. O tier é decidido no briefing e o dev implementa exatamente ele. Alguns sites ganham fundo animado; outros ficam estáticos de propósito.
 - **SEO de verdade.** Pesquisa de intenção, mapa de palavras-chave por página, title/description/H1 únicos, Open Graph, JSON-LD, links internos, `robots.txt`, `sitemap.xml` e `canonical` na publicação.
 - **Economia de dados.** Budget **leve** (≤700 KB), **padrão** (≤1,8 MB) ou **rico** (≤4 MB), medido por `audit_site.py` e cobrado no QA.
 - **Starter neutro.** O template não tem mais identidade fixa nem provas fictícias: ele recebe tokens e fontes da direção gerada.
@@ -27,8 +28,8 @@ A v1 fazia sites bonitos, mas todos pareciam o mesmo template: mesma paleta, mes
 |---|-----|--------|---------|
 | 01 | **Diretor de Projeto** | `diretor-projeto` | `brief.md`, `plano.md`, `design-direction.md`, critérios de aceite |
 | 02 | **Estrategista de Copy** | `estrategista-copy` | `copy.md`, mapa de keywords, plano de JSON-LD |
-| 03 | **Designer de UI** | `designer-ui` | `design.md`, tokens, movimento, budget |
-| 04 | **Dev Front-end** | `dev-frontend` | `site/` (HTML + CSS + JS) com SEO e performance |
+| 03 | **Designer de UI** | `designer-ui` | `design.md`, tokens, fundo, composição, assinatura, movimento, budget |
+| 04 | **Dev Front-end** | `dev-frontend` | `site/` (HTML + CSS + JS) com fundo/composição/assinatura, SEO e performance |
 | 05 | **QA Web** | `qa-web` | `qa-report.md` com veredito e métricas |
 | 06 | **Publicador de Pages** | `publicador-pages` | `publish.json`, canonical/OG, robots/sitemap, URL com HTTP 200 |
 
@@ -54,7 +55,29 @@ python skill/scripts/pick_style.py clinica-vida --archetype editorial --seed b
 python skill/scripts/pick_style.py --list
 ```
 
-O gerador escolhe arquétipo, paleta (com contraste AA conferido), tipografia, layout, motivo, textura, tier de movimento e budget. Dois projetos com a mesma paleta base ainda variam o matiz do acento.
+O gerador escolhe arquétipo, paleta (com contraste AA conferido), tipografia, layout, motivo, textura, **fundo**, **composição**, **assinatura**, tier de movimento e budget. Dois projetos com a mesma paleta base ainda variam o matiz do acento.
+
+### Fundo, composição e assinatura
+
+Três camadas independentes impedem o "mesmo site com outra cor":
+
+| Camada | Opções | O que muda |
+|---|---|---|
+| **Fundo** | `paper`, `grain-glow`, `aurora`, `mesh`, `orbital`, `spotlight`, `waves`, `grid`, `kinetic-type`, `particles`, `beam`, `topography` | profundidade, textura e movimento de ambiente |
+| **Composição** | `split`, `centered`, `asymmetric`, `poster`, `bento`, `editorial` | hero, ritmo das seções e grade de cards |
+| **Assinatura** | `none`, `text-reveal`, `magnetic`, `tilt`, `parallax`, `marquee` | um gesto memorável, ou nenhum |
+
+O fundo é escolhido por arquétipo + tier + budget: tier 0 fica estático (`paper`/`grain-glow`), tier 1 usa CSS lento, tier 2+ pode usar canvas (`particles`/`beam`). Sempre com `aria-hidden="true"`, `pointer-events: none`, fallback estático e `prefers-reduced-motion`/`prefers-reduced-data`.
+
+```bash
+python skill/scripts/new_site.py --name estudio-forma --archetype editorial --motion 1 \
+  --background kinetic-type --composition asymmetric --signature none
+
+python skill/scripts/pick_style.py estudio-forma --avoid-recent projects/ \
+  --write design-direction.md
+```
+
+O `new_site.py` já lê os últimos projetos e tenta até 24 seeds para garantir variedade. O designer pode forçar ou ajustar, registrando o motivo em `design.md`.
 
 ### Tiers de movimento
 
@@ -66,6 +89,8 @@ O gerador escolhe arquétipo, paleta (com contraste AA conferido), tipografia, l
 | 3 | Cinematográfico | cena pinada, scrub, parallax, lib após o LCP, fallback estático |
 
 Todos respeitam `prefers-reduced-motion` e `prefers-reduced-data`/`Save-Data`.
+
+**Fundo por tier:** 0 estático; 1 CSS lento; 2 canvas permitido; 3 vídeo/WebGL só com conceito e poster. Uma única superfície animada por site.
 
 ### Budget de dados
 
@@ -93,10 +118,11 @@ O conhecimento do time fica versionado em [`skill/`](skill/):
 
 ```
 skill/
-├── SKILL.md                     # guia central v2
+├── SKILL.md                     # guia central v2.2
 ├── references/
-│   ├── art-direction.md         # anti-repetição, 12 arquétipos, 7 eixos
-│   ├── motion-tiers.md          # tiers 0–3, reduced-motion/data, QA
+│   ├── art-direction.md         # anti-repetição, 12 arquétipos, 8 eixos
+│   ├── backgrounds.md           # 12 fundos, receitas, acessibilidade, performance
+│   ├── motion-tiers.md          # tiers 0–3, fundo por tier, reduced-motion/data, QA
 │   ├── seo-content.md           # keywords, on-page, JSON-LD, SEO local
 │   ├── performance-data.md      # budgets, imagens, fontes, JS, terceiros
 │   ├── design-principles.md     # hierarquia, tipografia, cor, espaço
@@ -107,9 +133,12 @@ skill/
 │   └── qa-checklist.md          # identidade, SEO, performance, movimento
 ├── templates/
 │   ├── brief.md  plano.md  copy.md  design.md  qa-report.md
-│   └── site-starter/            # base neutra com @tokens e @fonts
+│   └── site-starter/            # base neutra com @tokens, @fonts, @background, @composition, @signature
 └── scripts/
-    ├── pick_style.py            # direção de arte única
+    ├── pick_style.py            # direção de arte única + motor de variedade
+    ├── backgrounds.py           # catálogo de 12 fundos
+    ├── compositions.py          # 6 composições estruturais
+    ├── signatures.py            # 6 assinaturas de interação
     ├── new_site.py              # cria o projeto e injeta a direção
     ├── audit_site.py            # SEO, peso, budget, movimento, links
     ├── screenshot.py            # capturas desktop/mobile, claro/escuro
@@ -123,8 +152,10 @@ skill/
 # 1. direção de arte única
 python skill/scripts/pick_style.py meu-site --write design-direction.md
 
-# 2. novo projeto com movimento e budget
+# 2. novo projeto com movimento, budget e direção estrutural
 python skill/scripts/new_site.py --name meu-site --keyword "termo principal" --motion 1 --budget leve
+python skill/scripts/new_site.py --name festival --archetype cinematic --motion 3 --budget rico \
+  --background particles --composition poster --signature text-reveal
 
 # 3. auditar SEO, peso e movimento
 python skill/scripts/audit_site.py projects/meu-site/site --keyword "termo principal" --budget leve --motion 1

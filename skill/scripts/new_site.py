@@ -29,10 +29,17 @@ SLUG_RE = re.compile(r"^[a-z][a-z0-9-]{1,50}$")
 # Garante que o script funcione tanto importado quanto executado direto.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    from pick_style import ARCHETYPES, design_direction_md, pick
+    from backgrounds import BACKGROUNDS
+    from compositions import COMPOSITIONS
+    from pick_style import ARCHETYPES, design_direction_md, load_recent_styles, pick
+    from signatures import SIGNATURES
 except ImportError:  # pragma: no cover
     ARCHETYPES = {}
+    BACKGROUNDS = {}
+    COMPOSITIONS = {}
+    SIGNATURES = {}
     design_direction_md = None
+    load_recent_styles = None
     pick = None
 
 
@@ -67,6 +74,20 @@ def replace_fonts(text: str, style: dict | None) -> str:
     )
 
 
+def replace_html_block(text: str, name: str, content: str) -> str:
+    """Preenche um marcador HTML `<!-- @name:start --> ... <!-- @name:end -->`."""
+    pattern = rf"<!-- @{name}:start -->.*?<!-- @{name}:end -->"
+    replacement = f"<!-- @{name}:start -->\n{content}\n<!-- @{name}:end -->"
+    return re.sub(pattern, replacement, text, count=1, flags=re.S)
+
+
+def replace_comment_block(text: str, name: str, content: str) -> str:
+    """Preenche um marcador CSS/JS `/* @name:start */ ... /* @name:end */`."""
+    pattern = rf"/\* @{name}:start \*/.*?/\* @{name}:end \*/"
+    replacement = f"/* @{name}:start */\n{content}\n/* @{name}:end */"
+    return re.sub(pattern, replacement, text, count=1, flags=re.S)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Cria um projeto de site da agência")
     ap.add_argument("--name", required=True, help="slug do projeto (minúsculas, números e hífens)")
@@ -78,7 +99,12 @@ def main() -> int:
     ap.add_argument("--vibe", default="", help="filtra arquétipos por contexto (ex.: saude, tech, luxo)")
     ap.add_argument("--motion", type=int, choices=[0, 1, 2, 3], help="tier de movimento (0–3)")
     ap.add_argument("--budget", choices=["leve", "padrao", "rico"], help="orçamento de dados")
+    ap.add_argument("--background", choices=sorted(BACKGROUNDS), help="força um fundo")
+    ap.add_argument("--composition", choices=sorted(COMPOSITIONS), help="força uma composição")
+    ap.add_argument("--signature", choices=sorted(SIGNATURES), help="força uma assinatura")
     ap.add_argument("--seed", default="", help="seed alternativa para variar a direção")
+    ap.add_argument("--avoid-recent", default="", help="pasta de projetos para o motor de variedade (padrão: --dest)")
+    ap.add_argument("--no-variety", action="store_true", help="não compara com os últimos projetos")
     ap.add_argument("--no-style", action="store_true", help="não gera direção de arte; mantém o starter neutro")
     args = ap.parse_args()
 
@@ -102,6 +128,10 @@ def main() -> int:
 
     style = None
     if not args.no_style and pick is not None:
+        avoid: list[dict[str, str]] = []
+        if not args.no_variety and load_recent_styles is not None:
+            recent_dir = Path(args.avoid_recent).expanduser().resolve() if args.avoid_recent else dest
+            avoid = load_recent_styles(recent_dir)
         try:
             style = pick(
                 slug=slug,
@@ -110,6 +140,10 @@ def main() -> int:
                 motion=args.motion,
                 budget=args.budget,
                 seed=args.seed or None,
+                background=args.background or None,
+                composition=args.composition or None,
+                signature=args.signature or None,
+                avoid=avoid,
             )
         except ValueError as exc:
             print(f"ERRO: {exc}", file=sys.stderr)
@@ -137,6 +171,9 @@ def main() -> int:
         type_pair = style["typography"]["name"]
         layout = style["layout"]
         motif = style["motif"]
+        background_name = f'{style["background"]["name"]} — {style["background"]["description"]}'
+        composition_name = f'{style["composition"]["name"]} — {style["composition"]["description"]}'
+        signature_name = f'{style["signature"]["name"]} — {style["signature"]["description"]}'
         bg_hex = style["palette"]["bg_hex"]
         accent_hex = style["palette"]["accent_hex"]
         fonts_url = style["fonts_url"]
@@ -150,12 +187,16 @@ def main() -> int:
         type_pair = "a definir"
         layout = "a definir"
         motif = "a definir"
+        background_name = "a definir"
+        composition_name = "a definir"
+        signature_name = "a definir"
         bg_hex = "#f6f6f3"
         accent_hex = "#2f5d50"
         fonts_url = "a definir"
 
     replacements = {
         "{{PROJECT_NAME}}": title,
+        "{{NOME_DO_PROJETO}}": title,
         "{{PROJECT_SLUG}}": slug,
         "{{YEAR}}": str(date.today().year),
         "{{DATE}}": date.today().isoformat(),
@@ -168,6 +209,14 @@ def main() -> int:
         "{{MOTIF}}": motif,
         "{{MOTION_TIER}}": motion_tier,
         "{{MOTION_SIGNATURE}}": motion_signature,
+        "{{SUGGESTED_MOTION}}": motion_tier,
+        "{{SUGGESTED_BUDGET}}": budget,
+        "{{BACKGROUND_ID}}": style["background"]["id"] if style else "none",
+        "{{BACKGROUND_NAME}}": background_name,
+        "{{COMPOSITION_ID}}": style["composition"]["id"] if style else "none",
+        "{{COMPOSITION_NAME}}": composition_name,
+        "{{SIGNATURE_ID}}": style["signature"]["id"] if style else "none",
+        "{{SIGNATURE_NAME}}": signature_name,
         "{{DATA_BUDGET}}": budget,
         "{{BUDGET_NAME}}": style["budget"]["name"] if style else "padrao",
         "{{KEYWORD}}": keyword,
@@ -186,8 +235,18 @@ def main() -> int:
             continue
         if path.suffix.lower() == ".css":
             text = replace_tokens(text, style)
+            if style:
+                text = replace_comment_block(text, "background-css", style["background"]["css"])
+                text = replace_comment_block(text, "composition-css", style["composition"]["css"])
+                text = replace_comment_block(text, "signature-css", style["signature"]["css"])
         if path.suffix.lower() == ".html":
             text = replace_fonts(text, style)
+            if style:
+                text = replace_html_block(text, "background", style["background"]["html"])
+                text = replace_html_block(text, "signature", style["signature"]["html"])
+        if path.suffix.lower() == ".js" and style:
+            text = replace_comment_block(text, "background-js", style["background"]["js"])
+            text = replace_comment_block(text, "signature-js", style["signature"]["js"])
         for key, value in replacements.items():
             text = text.replace(key, value)
         path.write_text(text, encoding="utf-8", newline="\n")
@@ -212,6 +271,34 @@ def main() -> int:
     if style and design_direction_md is not None:
         (project / "design-direction.md").write_text(
             design_direction_md(style), encoding="utf-8", newline="\n"
+        )
+
+    if style:
+        style_record = {
+            "slug": slug,
+            "title": title,
+            "created": date.today().isoformat(),
+            "archetype": style["variety_axes"]["archetype"],
+            "palette": style["variety_axes"]["palette"],
+            "typography": style["variety_axes"]["typography"],
+            "layout": style["variety_axes"]["layout"],
+            "background": style["variety_axes"]["background"],
+            "composition": style["variety_axes"]["composition"],
+            "signature": style["variety_axes"]["signature"],
+            "motion": style["variety_axes"]["motion"],
+            "ids": {
+                "archetype": style["archetype"],
+                "background": style["background"]["id"],
+                "composition": style["composition"]["id"],
+                "signature": style["signature"]["id"],
+                "motion": style["motion"]["tier"],
+            },
+            "variety_axes": style["variety_axes"],
+        }
+        (project / ".style.json").write_text(
+            json.dumps(style_record, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+            newline="\n",
         )
 
     (project / "site" / ".nojekyll").write_text("", encoding="utf-8")
@@ -239,6 +326,9 @@ def main() -> int:
             "budget": style["budget"]["name"] if style else None,
             "layout": style["layout"] if style else None,
             "motif": style["motif"] if style else None,
+            "background": style["background"]["id"] if style else None,
+            "composition": style["composition"]["id"] if style else None,
+            "signature": style["signature"]["id"] if style else None,
         },
         "files": {
             "design_direction": str(project / "design-direction.md") if style else None,

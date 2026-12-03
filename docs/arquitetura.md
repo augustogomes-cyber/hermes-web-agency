@@ -39,12 +39,12 @@ Um agente único tende a pular etapas: escreve o código antes do posicionamento
 ## Pipeline v2
 
 1. **Briefing** — negócio, público, oferta, marca, movimento (0–3), budget de dados, keyword e SEO local.
-2. **Direção de arte** — `pick_style.py` gera arquétipo, paleta, tipografia, layout, motivo, textura, tier e budget.
+2. **Direção de arte** — `pick_style.py` gera arquétipo, paleta, tipografia, layout, motivo, **fundo**, **composição**, **assinatura**, tier e budget; compara com os últimos 3 projetos.
 3. **Plano e keywords** — posicionamento, sitemap com intenção, critérios de aceite.
 4. **Copy e schema** — mapa de keywords, textos reais, plano de JSON-LD.
-5. **Design** — tokens, grid, componentes, coreografia do tier, budget detalhado.
-6. **Build** — HTML/CSS/JS, SEO on-page, imagens responsivas, acessibilidade.
-7. **QA** — `audit_site.py`, capturas, Lighthouse, identidade, movimento, links.
+5. **Design** — tokens, grid, composição, fundo, assinatura, coreografia do tier, budget detalhado.
+6. **Build** — HTML/CSS/JS, fundo/composição/assinatura injetados, SEO on-page, imagens responsivas, acessibilidade.
+7. **QA** — `audit_site.py`, capturas, Lighthouse, identidade (8 eixos), fundo, movimento, links.
 8. **Publicação** — canonical/OG, robots/sitemap, repositório público, HTTP 200.
 9. **Pós-entrega** — link, repositório, instruções e como medir SEO.
 
@@ -85,13 +85,19 @@ HANDOFF: kanban_complete(summary=..., metadata=..., artifacts=[...])
 Cada projeto tem:
 
 ```
-brief.md  plano.md  copy.md  design-direction.md  design.md  qa-report.md  publish.json
+brief.md  plano.md  copy.md  design-direction.md  design.md  qa-report.md  publish.json  .style.json
 site/     index.html  styles.css  script.js  404.html  assets/  .nojekyll
 ```
+
+O `.style.json` guarda os eixos usados pelo motor de variedade (arquétipo, paleta, tipografia, layout, fundo, composição, assinatura e movimento). É o que permite ao próximo projeto comparar maçã com maçã.
 
 ## Identidade, movimento e dados
 
 - **Identidade:** 12 arquétipos × 18 paletas × 35 pares tipográficos × layouts × motivos. O `pick_style.py` varia a combinação por slug/seed e confere contraste AA.
+- **Fundo:** 12 receitas (`paper`, `grain-glow`, `aurora`, `mesh`, `orbital`, `spotlight`, `waves`, `grid`, `kinetic-type`, `particles`, `beam`, `topography`). Tier 0 usa só estático; tier 1 CSS lento; tier 2+ pode canvas. Uma superfície animada, fallback estático e contraste garantido.
+- **Composição:** `split`, `centered`, `asymmetric`, `poster`, `bento`, `editorial`. Muda hero, cards e ritmo sem mudar a ordem do DOM.
+- **Assinatura:** `none`, `text-reveal`, `magnetic`, `tilt`, `parallax`, `marquee`. Uma por site, dentro do tier.
+- **Variedade:** o motor compara 8 eixos com os últimos 3 projetos e exige ≥ 4 diferentes de cada um. Se não houver histórico, usa a seed do slug.
 - **Movimento:** tiers 0–3. O tier é uma decisão de briefing, registrada em `design.md` e verificada no QA. Nem todo site deve animar.
 - **Dados:** budgets leve/padrão/rico. O `audit_site.py` mede peso referenciado, JS, CSS, imagens, fontes e requisições; o QA cobra o resultado.
 - **SEO:** mapa de keywords por página, on-page, JSON-LD, `robots.txt`, `sitemap.xml`, `canonical` e `og:url` na publicação.

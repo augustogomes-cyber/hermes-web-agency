@@ -52,10 +52,10 @@
 
         <div class="container hero__grid">
           <div class="hero__copy">
-            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Agência de sites do Hermes · v2</p>
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Agência de sites do Hermes · v2.2</p>
             <h1>Seis bots.<br>Uma agência de sites<br>com <em>identidade</em>.</h1>
             <p class="lead">
-              Uma agência de sites feita de seis agentes de IA: direção de arte única, movimento na medida certa, SEO completo e orçamento de dados.
+              Uma agência de sites feita de seis agentes de IA: direção de arte única, fundo, composição e assinatura próprios, movimento na medida certa, SEO completo e orçamento de dados.
               Estratégia, copy, design, código, QA e publicação no GitHub Pages — nenhuma etapa é pulada.
             </p>
             <div class="hero__actions">
@@ -110,6 +110,8 @@
         <div class="marquee__track">
           <span>Direção de arte única</span><span aria-hidden="true">·</span>
           <span>12 arquétipos</span><span aria-hidden="true">·</span>
+          <span>12 fundos</span><span aria-hidden="true">·</span>
+          <span>6 composições</span><span aria-hidden="true">·</span>
           <span>Motion 0–3</span><span aria-hidden="true">·</span>
           <span>SEO on-page</span><span aria-hidden="true">·</span>
           <span>JSON-LD</span><span aria-hidden="true">·</span>
@@ -118,6 +120,8 @@
           <span>GitHub Pages</span><span aria-hidden="true">·</span>
           <span>Direção de arte única</span><span aria-hidden="true">·</span>
           <span>12 arquétipos</span><span aria-hidden="true">·</span>
+          <span>12 fundos</span><span aria-hidden="true">·</span>
+          <span>6 composições</span><span aria-hidden="true">·</span>
           <span>Motion 0–3</span><span aria-hidden="true">·</span>
           <span>SEO on-page</span><span aria-hidden="true">·</span>
           <span>JSON-LD</span><span aria-hidden="true">·</span>
@@ -173,11 +177,11 @@
               </div>
               <h3>Designer de UI</h3>
               <p class="bot__handle">@designer-ui</p>
-              <p>Escolhe arquétipo, paleta, tipografia, layout e motivo gráfico. Define o tier de movimento e o orçamento de dados. Entrega um sistema com identidade, não uma tela genérica.</p>
+              <p>Escolhe arquétipo, paleta, tipografia, layout, fundo, composição e assinatura. Define o tier de movimento e o orçamento de dados. Entrega um sistema com identidade, não uma tela genérica.</p>
               <ul class="bot__list">
                 <li>design.md</li>
-                <li>tokens + motion</li>
-                <li>budget de dados</li>
+                <li>fundo + composição</li>
+                <li>motion + budget</li>
               </ul>
             </article>
 
@@ -255,7 +259,7 @@
               <span class="step__num">3</span>
               <div>
                 <h3>Design com identidade</h3>
-                <p>Arquétipo, paleta, tipografia, layout e motivo próprios. O tier de movimento (0–3) e o budget de dados são decididos aqui, não no fim.</p>
+                <p>Arquétipo, paleta, tipografia, layout, fundo, composição e assinatura próprios. O tier de movimento (0–3) e o budget de dados são decididos aqui, não no fim.</p>
               </div>
             </li>
             <li class="step reveal">
@@ -288,10 +292,10 @@
             <div class="skill-tree reveal">
               <p class="skill-tree__title">web-agency/</p>
               <ul>
-                <li><span>SKILL.md</span><em>o guia central v2</em></li>
-                <li><span>references/</span><em>arte, motion, SEO, performance, design, QA</em></li>
+                <li><span>SKILL.md</span><em>o guia central v2.2</em></li>
+                <li><span>references/</span><em>arte, fundos, motion, SEO, performance, design, QA</em></li>
                 <li><span>templates/</span><em>brief, plano, copy, design, QA</em></li>
-                <li><span>templates/site-starter/</span><em>base neutra com @tokens e @fonts</em></li>
+                <li><span>templates/site-starter/</span><em>base neutra com @tokens, @fonts, @background, @composition e @signature</em></li>
                 <li><span>scripts/</span><em>pick_style, new_site, audit_site, publish_pages, screenshot</em></li>
               </ul>
             </div>
@@ -301,11 +305,11 @@
               <dl class="notes">
                 <div>
                   <dt>pick_style.py</dt>
-                  <dd>Gera uma direção única: arquétipo, paleta OKLCH, tipografia, layout, motivo, tier de movimento e budget.</dd>
+                  <dd>Gera uma direção única: arquétipo, paleta OKLCH, tipografia, layout, fundo, composição, assinatura, tier de movimento e budget. Compara com os últimos 3 projetos em 8 eixos.</dd>
                 </div>
                 <div>
                   <dt>new_site.py</dt>
-                  <dd>Cria o projeto e injeta os tokens e as fontes da direção no starter neutro.</dd>
+                  <dd>Cria o projeto e injeta tokens, fontes, fundo, composição e assinatura da direção no starter neutro.</dd>
                 </div>
                 <div>
                   <dt>audit_site.py</dt>
@@ -336,15 +340,16 @@
           <div class="publish">
             <ol class="publish__steps reveal">
               <li>Gere a direção de arte única.</li>
-              <li>Crie o site com movimento e budget definidos.</li>
+              <li>Crie o site com fundo, composição, movimento e budget definidos.</li>
               <li>Rode a auditoria e o QA.</li>
               <li>Publique com canonical, robots e sitemap.</li>
             </ol>
-            <pre class="code reveal"><code><span class="c"># 1. direção de arte única</span>
-python scripts/pick_style.py meu-site --write design-direction.md
+            <pre class="code reveal"><code><span class="c"># 1. direção de arte única (evita repetir os últimos 3)</span>
+python scripts/pick_style.py meu-site --avoid-recent projects --write design-direction.md
 
-<span class="c"># 2. criar o projeto com movimento e budget</span>
-python scripts/new_site.py --name meu-site --keyword "termo principal" --motion 1 --budget leve
+<span class="c"># 2. criar o projeto com fundo, composição e movimento</span>
+python scripts/new_site.py --name meu-site --keyword "termo principal" --motion 1 --budget leve \
+  --background aurora --composition poster --signature text-reveal
 
 <span class="c"># 3. auditar SEO, peso e movimento</span>
 python scripts/audit_site.py projects/meu-site/site --keyword "termo principal" --budget leve --motion 1
@@ -355,6 +360,7 @@ python scripts/publish_pages.py projects/meu-site/site --repo meu-site</code></p
 
           <div class="badges reveal">
             <span class="badge">Identidade única</span>
+            <span class="badge">Fundo + composição</span>
             <span class="badge">Motion 0–3</span>
             <span class="badge">SEO + JSON-LD</span>
             <span class="badge">Budget de dados</span>
@@ -394,7 +400,11 @@ python scripts/publish_pages.py projects/meu-site/site --repo meu-site</code></p
             </details>
             <details>
               <summary>Os sites vão sair todos iguais?</summary>
-              <p>Não. Antes do design, o <code>pick_style.py</code> escolhe arquétipo, paleta, tipografia, layout, motivo e movimento a partir do projeto. O QA compara com os três últimos sites e reprova identidade repetida.</p>
+              <p>Não. Antes do design, o <code>pick_style.py</code> escolhe arquétipo, paleta, tipografia, layout, fundo, composição, assinatura e movimento a partir do projeto. O motor compara 8 eixos com os três últimos sites e exige pelo menos 4 diferentes de cada um. Trocar só a cor não passa.</p>
+            </details>
+            <details>
+              <summary>Todo site tem fundo animado?</summary>
+              <p>Não. São 12 fundos, e nem todos combinam com todos os projetos. Tier 0 usa fundo estático; tier 1 anima em CSS lento; tier 2+ pode usar canvas. A regra é uma única superfície animada por site, sempre com fallback estático e contraste garantido.</p>
             </details>
             <details>
               <summary>Todo site precisa de animação?</summary>

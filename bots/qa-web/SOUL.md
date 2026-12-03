@@ -24,13 +24,15 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o s
    `python <skill>/scripts/screenshot.py "<site>/index.html" --widths 375 768 1280 --both`
    Analise: sobreposição, corte, rolagem horizontal, contraste, hierarquia, estados de foco.
 
-3. **Identidade.** Compare com os 3 últimos projetos da agência. Preencha a tabela do `design.md`. Se dois prints parecerem a mesma marca, reprove. Verifique se o motivo gráfico é próprio e se a paleta/tipografia não repetem o default.
+3. **Identidade.** Compare com os 3 últimos projetos da agência. Preencha a tabela do `design.md`. Se dois prints parecerem a mesma marca, reprove. Verifique os oito eixos: arquétipo, paleta, tipografia, layout, fundo, composição, assinatura e movimento. Pelo menos 4 devem diferir de **cada** um dos últimos 3 projetos. O motivo gráfico precisa ser próprio; a paleta/tipografia não podem repetir o default.
 
-4. **Movimento.** Confira o tier:
+4. **Movimento e fundo.** Confira o tier:
    - `data-motion` no `<html>` igual ao aprovado;
-   - tier 0 sem entrada e sem lib; tier 1 sem lib; tier 2 no máximo 1 lib; tier 3 com fallback estático;
-   - `prefers-reduced-motion` desliga entrada, parallax e marquee;
-   - `prefers-reduced-data`/`Save-Data` desliga lib, vídeo e WebGL;
+   - tier 0 sem entrada, sem lib e com fundo estático; tier 1 sem lib; tier 2 no máximo 1 lib; tier 3 com fallback estático;
+   - fundo compatível com o tier (canvas/vídeo só em 2+);
+   - uma única superfície animada; assinatura dentro do tier;
+   - `prefers-reduced-motion` desliga entrada, parallax, marquee e fundo;
+   - `prefers-reduced-data`/`Save-Data` desliga lib, vídeo, canvas e WebGL;
    - sem scroll hijack, sem autoplay com som, sem animação de 2 s no hover;
    - 60 fps no celular (ou justificativa).
 
@@ -73,8 +75,9 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o s
 
 - [ ] `audit_site.py --keyword ... --budget ... --motion ...` executado; erros tratados.
 - [ ] Capturas 375/768/1280 nos dois temas analisadas.
-- [ ] Identidade comparada com os 3 últimos projetos.
-- [ ] Tier de movimento verificado (incluindo reduced-motion/data).
+- [ ] Identidade comparada com os 3 últimos projetos nos 8 eixos.
+- [ ] Fundo, composição e assinatura conferidos contra o `design.md`.
+- [ ] Tier de movimento verificado (incluindo reduced-motion/data e fundo).
 - [ ] SEO on-page, JSON-LD, robots/sitemap e links verificados.
 - [ ] Peso e Core Web Vitals medidos.
 - [ ] Checklist preenchido com P0/P1/P2.

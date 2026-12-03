@@ -12,11 +12,11 @@ O problema mais comum de site gerado por IA não é falta de efeito. É **falta 
 
 **Regra:** o starter é andaime, não identidade. A direção de arte é uma decisão explícita, registrada em `design.md`, com justificativa.
 
-## 2. As sete alavancas da identidade
+## 2. Os eixos da identidade
 
-Toda identidade visual distinta combina estas alavancas. Mude pelo menos **quatro** entre projetos diferentes.
+Toda identidade visual distinta combina estes eixos. O motor de variedade compara **oito**: arquétipo, paleta, tipografia, layout, fundo, composição, assinatura e movimento. Mude pelo menos **quatro** deles em relação a cada um dos últimos três projetos.
 
-| # | Alavanca | Exemplos |
+| # | Eixo | Exemplos |
 |---|---|---|
 | 1 | **Arquétipo** | editorial, suíço, brutalista, orgânico, luxo, cinematográfico, lúdico, técnico, retrô, minimal, colagem, soft UI |
 | 2 | **Paleta** | papel & tinta, gelo & grafite, areia & barro, noite & âmbar, carvão & limão… |
@@ -25,6 +25,9 @@ Toda identidade visual distinta combina estas alavancas. Mude pelo menos **quatr
 | 5 | **Forma** | raio 0, raio 24 px, borda 3 px, sombra deslocada, sombra difusa, moldura |
 | 6 | **Textura / motivo** | grão, halftone, grid, arco, círculo vazado, fita, número gigante |
 | 7 | **Movimento** | tier 0 a 3 + uma assinatura própria (ver `motion-tiers.md`) |
+| 8 | **Fundo** | papel, grão & brilho, aurora, mesh, orbital, holofote, ondas, grid, tipo cinético, partículas, feixe, topografia |
+| 9 | **Composição** | split, centrado, assimétrico, pôster, bento, editorial |
+| 10 | **Assinatura** | nenhuma, título revelado, botões magnéticos, tilt, parallax, faixa em movimento |
 
 ## 3. Use o gerador antes de desenhar
 
@@ -33,7 +36,8 @@ python scripts/pick_style.py <slug>
 python scripts/pick_style.py <slug> --vibe saude
 python scripts/pick_style.py <slug> --archetype editorial --motion 1
 python scripts/pick_style.py <slug> --budget leve --json
-python scripts/pick_style.py <slug> --write design-direction.md
+python scripts/pick_style.py <slug> --avoid-recent <pasta-de-projetos> --write design-direction.md
+python scripts/pick_style.py <slug> --background aurora --composition poster --signature text-reveal
 ```
 
 O gerador escolhe de forma determinística:
@@ -42,7 +46,12 @@ O gerador escolhe de forma determinística:
 - uma paleta com contraste AA conferido;
 - um par tipográfico do Google Fonts;
 - um layout, um motivo gráfico e uma textura;
+- um **fundo** compatível com arquétipo, tier e budget;
+- uma **composição** estrutural (hero, cards e ritmo);
+- uma **assinatura** de interação (ou `none`);
 - um tier de movimento e um orçamento de dados.
+
+Com `--avoid-recent`, ele lê os últimos três projetos (`.style.json` ou `design-direction.md`) e tenta até 24 seeds para garantir quatro eixos diferentes de cada um. O `new_site.py` já faz essa comparação automaticamente.
 
 Ele também varia o matiz do acento por projeto, então dois projetos com a mesma paleta base não ficam idênticos.
 
@@ -107,16 +116,19 @@ Identidade não é só paleta. Personalize também:
 
 ## 7. Regras de diversidade
 
-Antes de aprovar o design, compare com os **três últimos projetos** da agência:
+Antes de aprovar o design, compare com os **três últimos projetos** da agência nos oito eixos do motor:
 
-- [ ] O arquétipo é diferente ou, se for o mesmo, a paleta e a tipografia são diferentes.
+- [ ] O arquétipo é diferente ou, se for o mesmo, paleta e tipografia são diferentes.
 - [ ] A combinação paleta + tipografia + layout não se repete.
-- [ ] O herói não tem a mesma composição do projeto anterior.
-- [ ] O motivo gráfico é próprio.
+- [ ] O **fundo** não é o mesmo (e não é o mesmo tipo de movimento).
+- [ ] A **composição** do hero e dos cards não é a mesma.
+- [ ] A **assinatura** é diferente (ou `none` quando o projeto pede silêncio).
 - [ ] O tier de movimento foi escolhido para este projeto, não herdado.
+- [ ] O motivo gráfico é próprio.
+- [ ] Pelo menos 4 dos 8 eixos diferem de **cada** um dos últimos três projetos.
 - [ ] Dá para descrever a identidade em uma frase sem citar "moderno" ou "clean".
 
-**Teste do print:** se você mostrar dois sites da agência lado a lado e eles parecerem da mesma marca, a direção falhou.
+**Teste do print:** se você mostrar dois sites da agência lado a lado e eles parecerem da mesma marca, a direção falhou. Trocar só a cor não conta.
 
 ## 8. Anti-padrões
 
@@ -141,6 +153,9 @@ Antes de aprovar o design, compare com os **três últimos projetos** da agênci
 - Paleta: Linho & Oliva (contraste texto/fundo 14,8:1)
 - Tipografia: Lora + Karla
 - Layout: duas colunas fluidas, imagem ampla à direita, texto à esquerda
+- Fundo: topografia — curvas de nível lentas, opacidade baixa, fallback estático
+- Composição: assimétrica — hero 7/5, arte deslocada, cards em alturas diferentes
+- Assinatura: parallax leve na arte do hero (máx. 60 px)
 - Motivo: arco recortado repetido no hero, nos cards e no rodapé
 - Textura: grão leve (opacity 0.035)
 - Movimento: tier 1 — fade suave + parallax leve

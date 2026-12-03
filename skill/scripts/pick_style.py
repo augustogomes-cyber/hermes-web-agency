@@ -26,6 +26,10 @@ import sys
 import unicodedata
 from pathlib import Path
 
+from backgrounds import ARCHETYPE_BACKGROUNDS, BACKGROUNDS
+from compositions import ARCHETYPE_COMPOSITIONS, COMPOSITIONS, MOBILE_RESET
+from signatures import ARCHETYPE_SIGNATURES, SIGNATURES
+
 for _stream in (sys.stdout, sys.stderr):
     try:
         _stream.reconfigure(encoding="utf-8", errors="replace")
@@ -850,15 +854,167 @@ def _normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
-def pick(
+# ---------------------------------------------------------------------------
+# Fundo, composição, assinatura e variedade
+# ---------------------------------------------------------------------------
+
+BUDGET_RANK = {"leve": 0, "padrao": 1, "rico": 2}
+
+VARIETY_KEYS = (
+    "archetype",
+    "palette",
+    "typography",
+    "layout",
+    "background",
+    "composition",
+    "signature",
+    "motion",
+)
+
+_TABLE_LABELS = {
+    "Arquétipo": "archetype",
+    "Paleta": "palette",
+    "Tipografia": "typography",
+    "Layout": "layout",
+    "Fundo": "background",
+    "Composição": "composition",
+    "Assinatura": "signature",
+    "Movimento": "motion",
+}
+
+
+def _id_for(catalog: dict, value: str | None) -> str | None:
+    """Aceita id ou nome legível e devolve o id do catálogo."""
+    needle = _normalize(str(value or ""))
+    if not needle:
+        return None
+    for item_id, data in catalog.items():
+        if _normalize(item_id) == needle or _normalize(data.get("name", "")) == needle:
+            return item_id
+    return None
+
+
+def _choose_background(key: str, archetype: str, tier: int, budget: str, avoid_names: set[str]) -> str:
+    allowed = [
+        item_id
+        for item_id, data in BACKGROUNDS.items()
+        if tier >= data["tier_min"] and BUDGET_RANK[budget] >= BUDGET_RANK[data["budget"]]
+    ]
+    preferred = [item_id for item_id in ARCHETYPE_BACKGROUNDS.get(archetype, []) if item_id in allowed]
+    candidates = preferred or allowed
+    filtered = [item_id for item_id in candidates if item_id not in avoid_names]
+    if filtered:
+        candidates = filtered
+    return candidates[_seed_int(key, archetype, "background") % len(candidates)]
+
+
+def _choose_composition(key: str, archetype: str, avoid_names: set[str]) -> str:
+    candidates = list(ARCHETYPE_COMPOSITIONS.get(archetype, list(COMPOSITIONS)))
+    filtered = [item_id for item_id in candidates if item_id not in avoid_names]
+    if filtered:
+        candidates = filtered
+    return candidates[_seed_int(key, archetype, "composition") % len(candidates)]
+
+
+def _choose_signature(key: str, archetype: str, tier: int, avoid_names: set[str]) -> str:
+    if tier == 0:
+        return "none"
+    allowed = [item_id for item_id, data in SIGNATURES.items() if tier >= data["tier_min"]]
+    preferred = [item_id for item_id in ARCHETYPE_SIGNATURES.get(archetype, []) if item_id in allowed]
+    candidates = preferred or allowed
+    filtered = [item_id for item_id in candidates if item_id not in avoid_names]
+    if filtered:
+        candidates = filtered
+    return candidates[_seed_int(key, archetype, "signature") % len(candidates)]
+
+
+def _parse_design_direction(text: str) -> dict[str, str]:
+    data = {key: "" for key in VARIETY_KEYS}
+    for line in text.splitlines():
+        match = re.match(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$", line)
+        if not match:
+            continue
+        label = match.group(1).strip()
+        if label in _TABLE_LABELS:
+            data[_TABLE_LABELS[label]] = match.group(2).strip()
+    return data
+
+
+def load_recent_styles(projects_dir: str | Path, limit: int = 3) -> list[dict[str, str]]:
+    """Lê os últimos projetos para o motor de variedade.
+
+    Prefere `.style.json` (gerado pelo new_site.py); cai para o
+    `design-direction.md` dos projetos antigos.
+    """
+    root = Path(projects_dir).expanduser()
+    if not root.is_dir():
+        return []
+    items: list[tuple[float, dict[str, str]]] = []
+    for project in root.iterdir():
+        if not project.is_dir():
+            continue
+        data: dict[str, str] | None = None
+        stamp = project.stat().st_mtime
+        style_json = project / ".style.json"
+        if style_json.is_file():
+            try:
+                raw = json.loads(style_json.read_text(encoding="utf-8"))
+                data = {key: str(raw.get(key, "")) for key in VARIETY_KEYS}
+                stamp = style_json.stat().st_mtime
+            except (OSError, ValueError):
+                data = None
+        if data is None:
+            md = project / "design-direction.md"
+            if md.is_file():
+                try:
+                    data = _parse_design_direction(md.read_text(encoding="utf-8"))
+                    stamp = md.stat().st_mtime
+                except OSError:
+                    data = None
+        if data and any(data.values()):
+            items.append((stamp, data))
+    items.sort(key=lambda item: item[0], reverse=True)
+    return [data for _, data in items[:limit]]
+
+
+def _axis(value: object) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip().lower()
+
+
+def _variety_score(style: dict, other: dict[str, str]) -> int:
+    axes = style.get("variety_axes", {})
+    return sum(1 for key in VARIETY_KEYS if _axis(axes.get(key)) != _axis(other.get(key)))
+
+
+def _pick_once(
     slug: str = "projeto",
     archetype: str | None = None,
     vibe: str | None = None,
     motion: int | None = None,
     budget: str | None = None,
     seed: str | None = None,
+    background: str | None = None,
+    composition: str | None = None,
+    signature_id: str | None = None,
+    avoid: list[dict[str, str]] | None = None,
 ) -> dict:
     key = seed or slug
+    avoid = avoid or []
+    avoid_backgrounds = {
+        item_id
+        for item_id in (_id_for(BACKGROUNDS, recent.get("background")) for recent in avoid)
+        if item_id
+    }
+    avoid_compositions = {
+        item_id
+        for item_id in (_id_for(COMPOSITIONS, recent.get("composition")) for recent in avoid)
+        if item_id
+    }
+    avoid_signatures = {
+        item_id
+        for item_id in (_id_for(SIGNATURES, recent.get("signature")) for recent in avoid)
+        if item_id
+    }
     if archetype:
         if archetype not in ARCHETYPES:
             raise ValueError(f"arquétipo desconhecido: {archetype}")
@@ -897,6 +1053,34 @@ def pick(
     budget_name = budget or data["budget"]
     if budget_name not in BUDGETS:
         raise ValueError("budget deve ser leve, padrao ou rico")
+
+    if background:
+        if background not in BACKGROUNDS:
+            raise ValueError(f"fundo desconhecido: {background}")
+        background_data = BACKGROUNDS[background]
+        if tier < background_data["tier_min"]:
+            raise ValueError(f"o fundo '{background}' exige tier {background_data['tier_min']}+")
+        if BUDGET_RANK[budget_name] < BUDGET_RANK[background_data["budget"]]:
+            raise ValueError(f"o fundo '{background}' exige budget {background_data['budget']}+")
+    else:
+        background = _choose_background(key, archetype_id, tier, budget_name, avoid_backgrounds)
+    background_data = BACKGROUNDS[background]
+
+    if composition:
+        if composition not in COMPOSITIONS:
+            raise ValueError(f"composição desconhecida: {composition}")
+    else:
+        composition = _choose_composition(key, archetype_id, avoid_compositions)
+    composition_data = COMPOSITIONS[composition]
+
+    if signature_id:
+        if signature_id not in SIGNATURES:
+            raise ValueError(f"assinatura desconhecida: {signature_id}")
+        if tier < SIGNATURES[signature_id]["tier_min"]:
+            raise ValueError(f"a assinatura '{signature_id}' exige tier {SIGNATURES[signature_id]['tier_min']}+")
+    else:
+        signature_id = _choose_signature(key, archetype_id, tier, avoid_signatures)
+    signature_data = SIGNATURES[signature_id]
 
     shape = data["shape"]
     css = f"""/* @tokens:start */
@@ -978,6 +1162,31 @@ def pick(
         },
         "do": data["do"],
         "dont": data["dont"],
+        "background": {
+            "id": background,
+            "name": background_data["name"],
+            "description": background_data["description"],
+            "tier_min": background_data["tier_min"],
+            "budget": background_data["budget"],
+            "html": background_data["html"],
+            "css": background_data["css"],
+            "js": background_data["js"],
+        },
+        "composition": {
+            "id": composition,
+            "name": composition_data["name"],
+            "description": composition_data["description"],
+            "css": composition_data["css"] + "\n" + MOBILE_RESET,
+        },
+        "signature": {
+            "id": signature_id,
+            "name": signature_data["name"],
+            "description": signature_data["description"],
+            "tier_min": signature_data["tier_min"],
+            "html": signature_data["html"],
+            "css": signature_data["css"],
+            "js": signature_data["js"],
+        },
         "css_tokens": css,
         "fonts_url": fonts_url,
         "fonts_html": fonts_html,
@@ -988,10 +1197,90 @@ def pick(
             "layout": layout,
             "textura": data["texture"],
             "motivo": motif,
+            "fundo": background_data["name"],
+            "composição": composition_data["name"],
+            "assinatura": signature_data["name"],
             "movimento": TIER_LABELS[tier],
+        },
+        "variety_axes": {
+            "archetype": data["name"],
+            "palette": palette["name"],
+            "typography": typography["name"],
+            "layout": layout,
+            "background": background_data["name"],
+            "composition": composition_data["name"],
+            "signature": signature_data["name"],
+            "motion": TIER_LABELS[tier],
         },
     }
     return result
+
+
+def pick(
+    slug: str = "projeto",
+    archetype: str | None = None,
+    vibe: str | None = None,
+    motion: int | None = None,
+    budget: str | None = None,
+    seed: str | None = None,
+    background: str | None = None,
+    composition: str | None = None,
+    signature: str | None = None,
+    avoid: list[dict[str, str]] | None = None,
+) -> dict:
+    """Escolhe uma direção e, se houver histórico, garante variedade.
+
+    Tenta até 24 seeds. Aceita a primeira combinação com pelo menos 4 eixos
+    diferentes de **cada** um dos últimos projetos; se não conseguir, devolve a
+    mais diferente encontrada.
+    """
+    base_seed = seed or slug
+    if not avoid:
+        return _pick_once(
+            slug=slug,
+            archetype=archetype,
+            vibe=vibe,
+            motion=motion,
+            budget=budget,
+            seed=base_seed,
+            background=background,
+            composition=composition,
+            signature_id=signature,
+        )
+
+    best: dict | None = None
+    best_score = -1
+    for attempt in range(24):
+        candidate_seed = base_seed if attempt == 0 else f"{base_seed}|v{attempt}"
+        result = _pick_once(
+            slug=slug,
+            archetype=archetype,
+            vibe=vibe,
+            motion=motion,
+            budget=budget,
+            seed=candidate_seed,
+            background=background,
+            composition=composition,
+            signature_id=signature,
+            avoid=avoid,
+        )
+        score = min(_variety_score(result, recent) for recent in avoid)
+        if score > best_score:
+            best = result
+            best_score = score
+        if score >= 4:
+            return result
+    return best or _pick_once(
+        slug=slug,
+        archetype=archetype,
+        vibe=vibe,
+        motion=motion,
+        budget=budget,
+        seed=base_seed,
+        background=background,
+        composition=composition,
+        signature_id=signature,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1010,6 +1299,9 @@ def design_direction_md(style: dict) -> str:
         ("Paleta", p["name"]),
         ("Tipografia", t["name"]),
         ("Layout", style["layout"]),
+        ("Fundo", f'{style["background"]["name"]} — {style["background"]["description"]}'),
+        ("Composição", f'{style["composition"]["name"]} — {style["composition"]["description"]}'),
+        ("Assinatura", f'{style["signature"]["name"]} — {style["signature"]["description"]}'),
         ("Motivo gráfico", style["motif"]),
         ("Textura", style["texture"]),
         ("Imagem", style["image"]),
@@ -1065,33 +1357,63 @@ Contraste conferido: texto/fundo **{p['contrast_text']}:1**; muted/fundo **{p['c
 - Textura: {style['texture']}
 - Imagem: {style['image']}
 
-## 5. Movimento
+## 5. Fundo, composição e assinatura
+
+- **Fundo — {style['background']['name']}:** {style['background']['description']}
+  - Tier mínimo {style['background']['tier_min']}; orçamento {style['background']['budget']}.
+  - Uma única superfície animada. O resto da página fica quieto.
+- **Composição — {style['composition']['name']}:** {style['composition']['description']}
+  - Muda o hero, o ritmo das seções e a grade de cards; a ordem do DOM não muda.
+- **Assinatura — {style['signature']['name']}:** {style['signature']['description']}
+  - `none` é válido: sites silenciosos também têm personalidade.
+
+Regras: o fundo é `aria-hidden="true"`, `pointer-events: none` e tem fallback estático. `prefers-reduced-motion` desliga o movimento; `prefers-reduced-data` esconde canvas/vídeo. Não empilhe fundo animado com parallax, marquee e tilt no mesmo site.
+
+## 6. Movimento
 
 - **Tier {m['tier']} — {m['signature']}**
 - Técnicas permitidas: {', '.join(m['allowed'])}.
 - `prefers-reduced-motion`: {m['reduced_motion']}
 - `prefers-reduced-data`: {m['reduced_data']}
 
-## 6. Orçamento de dados
+## 7. Orçamento de dados
 
 - **{b['label']}**
 - JS ≤ {b['js_kb']} KB · CSS ≤ {b['css_kb']} KB · imagens ≤ {b['images_kb']} KB · requisições ≤ {b['requests']}.
 - Meça o total transferido, não só o que está no HTML.
 
-## 7. Faça
+## 8. Faça
 
 {do_list}
 
-## 8. Evite
+## 9. Evite
 
 {dont_list}
 
-## 9. Como aplicar
+## 10. Variedade
+
+Este projeto precisa ser reconhecível como diferente dos últimos três. Confira os oito eixos:
+
+| Eixo | Este projeto |
+|---|---|
+| Arquétipo | {style['variety_axes']['archetype']} |
+| Paleta | {style['variety_axes']['palette']} |
+| Tipografia | {style['variety_axes']['typography']} |
+| Layout | {style['variety_axes']['layout']} |
+| Fundo | {style['variety_axes']['background']} |
+| Composição | {style['variety_axes']['composition']} |
+| Assinatura | {style['variety_axes']['signature']} |
+| Movimento | {style['variety_axes']['motion']} |
+
+Se **4 ou mais** eixos repetirem o mesmo projeto recente, troque antes de codar. O `new_site.py` já tenta evitar repetição; o designer tem a palavra final e registra a decisão em `design.md`.
+
+## 11. Como aplicar
 
 1. Cole o bloco `@tokens` em `site/styles.css`.
 2. Cole o bloco `@fonts` no `<head>` de `site/index.html`.
-3. Ajuste `data-archetype`, `data-motion` e `data-budget` no `<html>`.
-4. Se mudar paleta, tipografia ou layout, registre o motivo em `design.md` e confira contraste.
+3. Ajuste `data-archetype`, `data-motion`, `data-budget`, `data-background`, `data-composition` e `data-signature` no `<html>`.
+4. Injete o HTML do fundo, o HTML da assinatura e os blocos de CSS/JS nos marcadores `@background`, `@composition` e `@signature` do starter. O `new_site.py` faz isso automaticamente.
+5. Se mudar paleta, tipografia, fundo, composição ou layout, registre o motivo em `design.md` e confira contraste e movimento reduzido.
 """
 
 
@@ -1103,7 +1425,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--motion", type=int, choices=[0, 1, 2, 3], help="tier de movimento")
     ap.add_argument("--budget", choices=["leve", "padrao", "rico"], help="orçamento de dados")
     ap.add_argument("--seed", help="seed alternativa para variar a escolha")
+    ap.add_argument("--background", choices=sorted(BACKGROUNDS), help="força um fundo")
+    ap.add_argument("--composition", choices=sorted(COMPOSITIONS), help="força uma composição")
+    ap.add_argument("--signature", choices=sorted(SIGNATURES), help="força uma assinatura")
+    ap.add_argument("--avoid-recent", help="pasta de projetos: evita repetir os últimos 3")
     ap.add_argument("--json", action="store_true", help="imprime JSON")
+    ap.add_argument("--style-json", help="grava o JSON completo do estilo (para o new_site)")
     ap.add_argument("--write", help="grava um markdown com a direção")
     ap.add_argument("--list", action="store_true", help="lista os arquétipos")
     args = ap.parse_args(argv)
@@ -1117,6 +1444,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
+        avoid = load_recent_styles(args.avoid_recent) if args.avoid_recent else []
         style = pick(
             slug=args.slug,
             archetype=args.archetype,
@@ -1124,15 +1452,29 @@ def main(argv: list[str] | None = None) -> int:
             motion=args.motion,
             budget=args.budget,
             seed=args.seed,
+            background=args.background,
+            composition=args.composition,
+            signature=args.signature,
+            avoid=avoid,
         )
     except ValueError as exc:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 1
 
+    wrote = False
     if args.write:
         path = Path(args.write).expanduser().resolve()
         path.write_text(design_direction_md(style), encoding="utf-8", newline="\n")
         print(f"Direção gravada em {path}")
+        wrote = True
+
+    if args.style_json:
+        path = Path(args.style_json).expanduser().resolve()
+        path.write_text(json.dumps(style, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+        print(f"Estilo gravado em {path}")
+        wrote = True
+
+    if wrote:
         return 0
 
     if args.json:
@@ -1149,6 +1491,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Paleta:      {p['name']} · fundo {p['bg_hex']} · acento {p['accent_hex']}")
     print(f"Tipografia:  {t['name']}")
     print(f"Layout:      {style['layout']}")
+    print(f"Fundo:       {style['background']['name']} — {style['background']['description']}")
+    print(f"Composição:  {style['composition']['name']} — {style['composition']['description']}")
+    print(f"Assinatura:  {style['signature']['name']} — {style['signature']['description']}")
     print(f"Motivo:      {style['motif']}")
     print(f"Movimento:   tier {m['tier']} — {m['signature']}")
     print(f"Dados:       {b['label']}")

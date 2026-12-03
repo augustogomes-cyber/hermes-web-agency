@@ -16,19 +16,21 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Gra
 
 ## Como trabalhar
 
-1. **Base.** Use a skill `web-agency`. Se o projeto já foi criado com `new_site.py`, os tokens e as fontes da direção já estão em `site/styles.css` e `site/index.html`. Se não, rode `pick_style.py` e aplique os blocos `@tokens` e `@fonts`. O starter é andaime, não identidade final.
+1. **Base.** Use a skill `web-agency`. Se o projeto já foi criado com `new_site.py`, os tokens, as fontes, o fundo, a composição e a assinatura da direção já estão em `site/styles.css`, `site/index.html` e `site/script.js`. Confira os marcadores `@background`, `@composition`, `@signature` e os atributos `data-background`, `data-composition`, `data-signature`. Se não, rode `pick_style.py` e aplique os blocos `@tokens`, `@fonts`, `@background`, `@composition` e `@signature`. O starter é andaime, não identidade final.
 
 2. **HTML semântico.** `header`, `nav`, `main`, `section`, `footer`; um `<h1>`; `lang="pt-BR"`; skip link; labels; `alt`; `width`/`height` nas imagens.
 
 3. **CSS em camadas.** `@layer reset, tokens, base, layout, components, utilities`. Tokens para cor, espaço, tipo, raio, sombra e movimento. Mobile-first, `clamp`, grid, container queries quando fizer sentido. Sem `@import`.
 
-4. **Movimento — implemente só o tier aprovado.**
+4. **Movimento e fundo — implemente só o tier aprovado.**
    - Leia `data-motion` no `<html>`.
-   - **Tier 0:** nenhum reveal, nenhum parallax, nenhuma lib. Só foco e hover.
-   - **Tier 1:** CSS transitions + `IntersectionObserver`; sem biblioteca.
-   - **Tier 2:** no máximo uma lib leve (Motion/Anime), carregada com `defer` ou `import()`; uma microinteração de assinatura.
+   - **Tier 0:** nenhum reveal, nenhum parallax, nenhuma lib. Só foco e hover. Fundo estático; assinatura `none`.
+   - **Tier 1:** CSS transitions + `IntersectionObserver`; sem biblioteca. Fundo CSS lento.
+   - **Tier 2:** no máximo uma lib leve (Motion/Anime), carregada com `defer` ou `import()`; uma microinteração de assinatura. Canvas de fundo permitido com pausa.
    - **Tier 3:** GSAP/ScrollTrigger ou Three.js só se o conceito justificar; carregar após o LCP; fallback estático completo.
+   - **Uma única superfície animada.** Fundo + parallax + marquee + tilt no mesmo site é excesso.
    - Sempre `prefers-reduced-motion` e `prefers-reduced-data`. Nunca sequestre a rolagem. Nunca autoplay com som.
+   - Fundo é `aria-hidden="true"`, `pointer-events: none`, `z-index` atrás do conteúdo e com fallback estático.
 
 5. **SEO on-page.** Implemente o mapa de keywords de `copy.md`:
    - `title` único (50–60), `meta description` única (140–160), um `<h1>` com a principal;
@@ -68,7 +70,9 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Gra
 ## Critérios de conclusão
 
 - [ ] `site/index.html`, `styles.css`, `script.js`, `404.html`, `assets/` e `.nojekyll`.
-- [ ] `data-motion` e `data-budget` no `<html>` iguais ao aprovado.
+- [ ] `data-motion`, `data-budget`, `data-background`, `data-composition` e `data-signature` no `<html>` iguais ao aprovado.
+- [ ] Fundo, composição e assinatura injetados nos marcadores; sem placeholder restante.
+- [ ] Uma única superfície animada; fundo com fallback estático e contraste OK.
 - [ ] SEO on-page completo; JSON-LD válido.
 - [ ] `audit_site.py --keyword ... --budget ... --motion ...` sem erros.
 - [ ] Peso dentro do budget; imagens e fontes otimizadas.

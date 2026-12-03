@@ -15,6 +15,17 @@ Nem todo site deve ter animação. Um site de advocacia pode ser mais forte sem 
 
 **Nunca** use tier 3 porque "fica bonito". Use porque a narrativa precisa de cena, e o orçamento de dados foi aprovado.
 
+**Fundo por tier:**
+
+| Tier | Fundos permitidos | Regra |
+|---|---|---|
+| 0 | `paper`, `grain-glow` (estático) | nenhum `@keyframes` de fundo |
+| 1 | `aurora`, `mesh`, `orbital`, `spotlight`, `waves`, `grid`, `kinetic-type`, `topography` | uma superfície lenta em CSS |
+| 2 | tier 1 + `particles`, `beam` | canvas só com pausa e fallback |
+| 3 | tier 2 | vídeo/WebGL só se o conceito exigir, com poster |
+
+**Composição e assinatura também respeitam o tier:** `tilt` e `parallax` exigem tier 2; `text-reveal` e `magnetic`, tier 1; tier 0 fica com assinatura `none`. Nunca empilhe fundo animado + parallax + marquee + tilt no mesmo site.
+
 ## 2. Como escolher o tier
 
 Pergunte no briefing:
@@ -197,6 +208,9 @@ Se `reducedData`, sirva:
 ## 8. Performance de animação
 
 - Anime só `transform`, `opacity`, `filter` e `clip-path`.
+- Fundo animado usa `transform`/`opacity`, no máximo 3–6 gradientes e loops de 18–44 s.
+- Não anime `background-position` em superfícies grandes; prefira `transform`.
+- Canvas: no máximo ~70 partículas, DPR ≤ 1,5, pausa em `document.hidden`.
 - Nunca anime `width`, `height`, `top`, `left`, `margin` em loop.
 - `will-change: transform` só durante a animação; remova depois.
 - `IntersectionObserver` é mais barato que listener de scroll.
@@ -215,6 +229,9 @@ Se `reducedData`, sirva:
 | Nenhuma lib de animação | obrigatório | obrigatório | até 1 | até 2 |
 | Lib carregada após LCP | — | — | recomendado | obrigatório |
 | Fallback estático | — | — | recomendado | obrigatório |
+| Fundo compatível com o tier | obrigatório | obrigatório | obrigatório | obrigatório |
+| Uma única superfície animada | obrigatório | obrigatório | obrigatório | obrigatório |
+| Assinatura dentro do tier | obrigatório | obrigatório | obrigatório | obrigatório |
 | Sem scroll hijack | obrigatório | obrigatório | obrigatório | obrigatório |
 | Sem autoplay com som | obrigatório | obrigatório | obrigatório | obrigatório |
 | 60 fps no celular | — | recomendado | obrigatório | obrigatório |
@@ -223,6 +240,8 @@ Se `reducedData`, sirva:
 ## 10. Anti-padrões
 
 - "Vou colocar um reveal em tudo" — vira ruído.
+- Fundo animado em tier 0 ou fundo atrás de texto sem contraste.
+- Mais de uma superfície animada competindo (aurora + parallax + marquee + tilt).
 - Mesmo marquee em todos os sites.
 - Parallax no mobile.
 - Lenis sem opção de desligar.

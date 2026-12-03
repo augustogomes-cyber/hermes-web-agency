@@ -32,6 +32,20 @@ Use referências para extrair **princípios**, nunca para copiar código, texto 
 7. **Conteúdo real.** Copy específica, provas, nomes, números.
 8. **Consistência.** Tudo parece pertencer ao mesmo universo.
 
+## O que os premiados fazem com fundo, estrutura e movimento
+
+A pesquisa em Awwwards/Godly mostra padrões que se repetem nos sites que parecem caros:
+
+- **Profundidade em camadas:** gradiente de base + grão + uma forma/luz. Não é um gradiente liso em tela cheia.
+- **Cor expressiva com contenção:** um campo de cor forte no hero ou em uma seção, não em todas.
+- **Tipografia cinética:** títulos gigantes, texto em contorno ou marquee lento como atmosfera — desde que não dispute com a leitura.
+- **Grid quebrado com intenção:** bento, hero assimétrico, imagens sangrando, cards em alturas diferentes.
+- **Movimento ambiente:** loops longos (18–44 s), lentos e sutis, em vez de efeitos rápidos em cada elemento.
+- **Uma assinatura:** um gesto memorável (título revelado, botão magnético, parallax curto, marquee) e o resto quieto.
+- **Contraste e performance:** o efeito nunca sacrifica legibilidade, LCP ou bateria; `prefers-reduced-motion` e `prefers-reduced-data` fazem parte do design.
+
+**Nem todo site deve ter fundo animado.** Advocacia, saúde e minimalismo podem ser mais fortes com papel, grão e tipografia. O erro é o mesmo pacote em todos os projetos.
+
 ## Tendências observadas em 2026 (Godly/Awwwards)
 
 - **Tipografia mono/display como protagonista**, com títulos enormes e tracking apertado.

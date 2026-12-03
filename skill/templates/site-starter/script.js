@@ -92,4 +92,10 @@
        });
      }
   */
+  /* ---------- fundo e assinatura (injetados por new_site.py) ---------- */
+  /* @background-js:start */
+  /* @background-js:end */
+
+  /* @signature-js:start */
+  /* @signature-js:end */
 })();

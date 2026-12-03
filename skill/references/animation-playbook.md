@@ -240,3 +240,53 @@ Lenis pode piorar acessibilidade se usado sem cuidado. Respeite `prefers-reduced
 | Lib para tudo | CSS nativo primeiro |
 | Sem fallback | `@supports` + `IntersectionObserver` |
 | Texto que some antes de carregar | Anime de `opacity: 1` com `@starting-style` ou `both` |
+
+## 8. Fundos animados (camada de ambiente)
+
+O fundo é a animação mais fácil de parecer premium e a mais fácil de estragar. O catálogo completo, com 12 receitas, está em `backgrounds.md`; aqui ficam as regras de uso.
+
+- **Uma superfície animada.** Se o fundo se move, o conteúdo usa no máximo reveals curtos. Nada de fundo + parallax + marquee + tilt juntos.
+- **Tier 0 não anima.** Use `paper` ou `grain-glow` estático.
+- **CSS primeiro.** `transform` e `opacity`, 3–6 gradientes, loops de 18–44 s. Canvas só em tier 2+, com pausa e fallback.
+- **Contraste acima de tudo.** Se o texto oscila sobre o ponto claro do gradiente, coloque um painel opaco ou um véu de leitura.
+- **Mobile:** reduza camadas e desligue canvas; o estático continua bonito.
+- **`prefers-reduced-motion`:** desligue a animação e mantenha o gradiente.
+- **`prefers-reduced-data`:** esconda canvas, vídeo e camadas pesadas.
+
+```css
+.bg-art {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+}
+
+.bg-art--aurora::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(45% 35% at 30% 35%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 70%),
+    radial-gradient(40% 30% at 70% 60%, color-mix(in oklab, var(--support) 55%, transparent), transparent 70%);
+  opacity: 0.55;
+  animation: aurora 26s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes aurora {
+  from { transform: translate3d(-4%, -2%, 0) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-art *,
+  .bg-art *::before,
+  .bg-art *::after { animation: none !important; }
+}
+```
+
+O HTML do fundo é sempre decorativo:
+
+```html
+<div class="bg-art bg-art--aurora" aria-hidden="true"></div>
+```

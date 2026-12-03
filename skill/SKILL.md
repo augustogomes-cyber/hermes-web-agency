@@ -1,7 +1,7 @@
 ---
 name: web-agency
-description: Agência de sites completa — briefing, direção de arte única, copy com SEO, front-end, movimento opcional, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
-version: 2.1.0
+description: Agência de sites completa — briefing, direção de arte única com fundo, composição e assinatura próprios, copy com SEO, front-end, movimento opcional, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
+version: 2.2.0
 license: MIT
 metadata:
   hermes:
@@ -27,7 +27,7 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 |---|---|
 | Pasta de trabalho | `%LOCALAPPDATA%\hermes\web-agency\projects\<slug>\` |
 | Criar projeto | `python ${HERMES_SKILL_DIR}/scripts/new_site.py --name <slug> --title "<Nome>" --keyword "<termo>"` |
-| Direção de arte | `python ${HERMES_SKILL_DIR}/scripts/pick_style.py <slug> --write design-direction.md` |
+| Direção de arte | `python ${HERMES_SKILL_DIR}/scripts/pick_style.py <slug> --avoid-recent <projects> --write design-direction.md` |
 | Auditar | `python ${HERMES_SKILL_DIR}/scripts/audit_site.py <site> --keyword "<termo>" --budget padrao --motion 1` |
 | Capturas | `python ${HERMES_SKILL_DIR}/scripts/screenshot.py index.html --widths 375 768 1280 --both` |
 | Publicar | `python ${HERMES_SKILL_DIR}/scripts/publish_pages.py --site <pasta> --repo <nome>` |
@@ -35,6 +35,10 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 | Stack | HTML + CSS + JavaScript puro, sem build; libs só via CDN quando o tier exigir |
 | Movimento | Tier 0 (sem), 1 (sutil), 2 (expressivo) ou 3 (cinematográfico) — escolhido no briefing |
 | Identidade | Arquétipo + paleta + tipografia + layout + motivo + movimento, gerados por `pick_style.py` |
+| Fundo | Uma receita por site (12 opções, tier 0–2); estático ou animado, sempre com fallback |
+| Composição | `split`, `centered`, `asymmetric`, `poster`, `bento` ou `editorial`; muda o esqueleto, não o DOM |
+| Assinatura | Um gesto memorável (`text-reveal`, `magnetic`, `tilt`, `parallax`, `marquee`) ou `none` |
+| Variedade | Compara 8 eixos com os últimos 3 projetos; exige ≥ 4 diferentes de cada um |
 | SEO | Pesquisa de intenção, mapa de keywords, on-page, JSON-LD, sitemap/robots |
 | Dados | Budget leve (≤700 KB), padrão (≤1,8 MB) ou rico (≤4 MB) |
 | Conteúdo | Português do Brasil, copy específica, sem prova inventada |
@@ -103,9 +107,9 @@ HANDOFF: kanban_complete(summary=..., metadata={...}, artifacts=[...])"""
 1. **Briefing (5–10 min).** Descubra em uma rodada: negócio, público, oferta, tom, páginas, referências, marca, prazo e sucesso. Pergunte também: **nível de movimento** (0–3), **orçamento de dados** (leve/padrão/rico), **prioridade de SEO**, **palavra-chave principal** e **3 adjetivos da marca**. Se o usuário não souber, proponha defaults. Grave `brief.md`.
 2. **Plano.** Posicionamento em uma frase, promessa, provas, objeções, CTA, sitemap, escopo, cronograma e critérios de aceite. Grave `plano.md`. Aprove antes de desenhar.
 3. **Pesquisa e copy.** Expanda palavras-chave por intenção (informacional, comercial, transacional, local), monte o mapa de keywords por página, escreva o texto real e o plano de dados estruturados. Grave `copy.md`. Veja `references/seo-content.md`.
-4. **Direção de arte.** Rode `pick_style.py` para gerar uma direção única (arquétipo, paleta, tipografia, layout, motivo, textura, tier de movimento e budget). Gere 2–3 opções quando o cliente estiver aberto; escolha uma e registre em `design-direction.md` + `design.md`. Veja `references/art-direction.md`.
-5. **Design.** Refine a direção: tokens OKLCH, escala tipográfica, grid, componentes, estados, coreografia de movimento e orçamento de dados. Se o tier for 0, **não invente animação**. Grave `design.md`.
-6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. Implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`.
+4. **Direção de arte.** Rode `pick_style.py` para gerar uma direção única (arquétipo, paleta, tipografia, layout, **fundo**, **composição**, **assinatura**, tier de movimento e budget). O script lê os últimos 3 projetos e tenta não repetir. Gere 2–3 opções quando o cliente estiver aberto; escolha uma e registre em `design-direction.md` + `design.md`. Veja `references/art-direction.md` e `references/backgrounds.md`.
+5. **Design.** Refine a direção: tokens OKLCH, escala tipográfica, grid, componentes, estados, coreografia de movimento, fundo/composição/assinatura e orçamento de dados. Se o tier for 0, **não invente animação**: use um fundo estático e assinatura `none`. Grave `design.md`.
+6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. O `new_site.py` já injeta fundo, composição e assinatura no starter; ajuste o HTML/CSS/JS e implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`.
 7. **Hardening.** Rode `audit_site.py --keyword ... --budget ... --motion ...`. Corrija erros e avisos de SEO, performance, acessibilidade e movimento. Meça o peso real. Veja `references/performance-data.md`.
 8. **QA.** Capturas em 375/768/1280 nos dois temas, teclado, contraste, links, formulário, Lighthouse mobile, redução de movimento e de dados. Grave `qa-report.md` com veredito e métricas.
 9. **Publicação.** Rode `publish_pages.py`. Ele injeta `canonical`/`og:url`, gera `robots.txt` e `sitemap.xml` com a URL final, ativa o Pages e confirma HTTP 200. Grave `publish.json`.
@@ -118,8 +122,9 @@ projects/<slug>/
   brief.md              # pedido, público, oferta, movimento, dados, SEO
   plano.md              # posicionamento, sitemap, escopo, critérios
   copy.md               # mapa de keywords + texto real + schema
-  design-direction.md   # direção gerada (arquétipo, paleta, tipo, motion)
+  design-direction.md   # direção gerada (arquétipo, paleta, tipo, fundo, composição, assinatura, motion)
   design.md             # decisões refinadas, tokens, budget
+  .style.json           # eixos usados pelo motor de variedade
   site/
     index.html
     styles.css
@@ -153,6 +158,7 @@ Detalhes e links em `references/free-resources.md`.
 | Arquivo | Use para |
 |---|---|
 | `references/art-direction.md` | Não repetir identidade; 12 arquétipos; eixos de personalização |
+| `references/backgrounds.md` | Catálogo de 12 fundos, receitas CSS/JS, acessibilidade e performance |
 | `references/motion-tiers.md` | Escolher e implementar tier 0–3; reduced-motion/data |
 | `references/seo-content.md` | Pesquisa de keywords, on-page, JSON-LD, SEO local |
 | `references/performance-data.md` | Budgets, imagens, fontes, JS, economia de dados |
@@ -166,7 +172,9 @@ Detalhes e links em `references/free-resources.md`.
 ## Regras de ouro
 
 - **Identidade é decisão, não default.** O starter é andaime. Rode `pick_style.py` e registre a direção.
-- **Não repita o último site.** Compare com os 3 projetos anteriores; mude pelo menos 4 eixos.
+- **Estrutura também é identidade.** Fundo, composição e assinatura mudam o esqueleto; não entregue o mesmo hero com outra cor.
+- **Não repita o último site.** Compare com os 3 projetos anteriores; mude pelo menos 4 dos 8 eixos.
+- **Fundo não é papel de parede.** Uma superfície animada, contraste garantido, fallback estático e `aria-hidden="true"`.
 - **Movimento é opção.** Tier 0 é uma escolha válida e muitas vezes a melhor. Nunca anime por hábito.
 - **Conteúdo antes de layout.** Sem copy real, o site vira template vazio.
 - **SEO começa na intenção.** Uma página, uma intenção; keyword no título, H1 e primeiro parágrafo, sem stuffing.
@@ -185,6 +193,9 @@ Detalhes e links em `references/free-resources.md`.
 - **Deploy não é instantâneo.** O primeiro build leva de segundos a poucos minutos; verifique com `GET /repos/{owner}/{repo}/pages`.
 - **Fonte proprietária sem licença.** Use Google Fonts/Fontshare ou hospede a fonte com licença.
 - **Animação que ignora `prefers-reduced-motion`.** Sempre ofereça a versão sem movimento.
+- **Fundo animado em todo lugar.** Uma superfície animada; o resto fica quieto. Texto nunca sobre o ponto mais claro do gradiente sem painel.
+- **Mesmo esqueleto em todos os sites.** Se o hero, os cards e o ritmo são iguais, trocar a paleta não resolve; mude a composição.
+- **Assinatura em excesso.** Uma por site. `none` é melhor que cinco microinterações competindo.
 - **Vídeo/WebGL que ignora `prefers-reduced-data`.** Ofereça poster/estático.
 - **Contraste "bonito" mas ilegível.** Texto normal precisa de 4,5:1; texto grande, 3:1.
 - **Excesso de bibliotecas.** Cada CDN é uma dependência; prefira CSS nativo e uma lib no máximo.
@@ -196,7 +207,10 @@ Detalhes e links em `references/free-resources.md`.
 ## Verification
 
 - [ ] `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md`, `site/` e `qa-report.md` existem
-- [ ] Direção de arte única: arquétipo, paleta, tipografia, layout e motivo não repetem o último projeto
+- [ ] Direção de arte única: arquétipo, paleta, tipografia, layout, fundo, composição e assinatura não repetem o último projeto
+- [ ] Pelo menos 4 dos 8 eixos diferentes de cada um dos últimos 3 projetos
+- [ ] `<html>` declara `data-background`, `data-composition` e `data-signature`; os blocos `@background`, `@composition` e `@signature` foram preenchidos
+- [ ] Fundo tem fallback estático e não prejudica o contraste; uma única superfície animada
 - [ ] Tier de movimento declarado no `<html data-motion="...">` e implementado exatamente
 - [ ] `audit_site.py --keyword ... --budget ... --motion ...` sem erros; avisos corrigidos ou justificados
 - [ ] Capturas em 375, 768 e 1280 px, claro e escuro, analisadas

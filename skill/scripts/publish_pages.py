@@ -18,12 +18,13 @@ O script:
   - inicializa o git e faz commit;
   - cria o repositório público (se não existir) e faz push;
   - ativa/atualiza o GitHub Pages (branch main, pasta /);
-  - espera o build e confirma HTTP 200 em home, robots e sitemap;
+  - espera o build do commit enviado e confirma HTTP 200 em home, robots e sitemap;
   - grava publish.json ao lado da pasta do site.
 
 Nunca imprime o token. Código 0 = publicado/verificado; 1 = erro.
 """
 import argparse
+import base64
 import html
 import json
 import os
@@ -65,6 +66,17 @@ def find_git() -> str | None:
 
 def find_gh() -> str | None:
     return find_tool("gh", ["gh/bin/gh.exe", "gh_*/bin/gh.exe", "**/gh.exe"])
+
+
+def gh_token(gh: str | None) -> str | None:
+    """Lê o token do gh autenticado sem imprimi-lo."""
+    if not gh:
+        return None
+    proc = run([gh, "auth", "token"], check=False)
+    if proc.returncode != 0:
+        return None
+    token = proc.stdout.strip()
+    return token or None
 
 
 # ------------------------------------------------------------------ execução
@@ -126,7 +138,7 @@ def ensure_git(git: str, site: Path, branch: str, message: str, dry: bool) -> No
         print(f"[dry] git add -A && git commit -m '{message}'")
 
 
-def push_with_token(git: str, site: Path, owner: str, repo: str, branch: str, token: str, dry: bool) -> None:
+def ensure_remote(git: str, site: Path, owner: str, repo: str, dry: bool) -> None:
     url = f"https://github.com/{owner}/{repo}.git"
     remote = run([git, "remote", "get-url", "origin"], cwd=site, check=False)
     if remote.returncode != 0:
@@ -134,13 +146,21 @@ def push_with_token(git: str, site: Path, owner: str, repo: str, branch: str, to
             print(f"[dry] git remote add origin {url}")
         else:
             run([git, "remote", "add", "origin", url], cwd=site)
-    elif not dry:
-        run([git, "remote", "set-url", "origin", url], cwd=site)
+    elif remote.stdout.strip() != url:
+        if dry:
+            print(f"[dry] git remote set-url origin {url}")
+        else:
+            run([git, "remote", "set-url", "origin", url], cwd=site)
+
+
+def push_with_token(git: str, site: Path, owner: str, repo: str, branch: str, token: str, dry: bool) -> None:
+    ensure_remote(git, site, owner, repo, dry)
     if dry:
         print(f"[dry] git push -u origin {branch}")
         return
-    # Passa o token por header, sem gravar na URL nem no config.
-    run([git, "-c", f"http.extraheader=AUTHORIZATION: bearer {token}", "push", "-u", "origin", branch], cwd=site)
+    # Passa o token por header Basic, sem gravar na URL nem no config.
+    auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    run([git, "-c", f"http.extraheader=AUTHORIZATION: basic {auth}", "push", "-u", "origin", branch], cwd=site)
 
 
 # ------------------------------------------------------------------ páginas
@@ -181,6 +201,21 @@ def get_pages(gh: str | None, token: str | None, owner: str, repo: str) -> dict 
         return None
     assert token
     status, body = api_request("GET", f"/repos/{owner}/{repo}/pages", token)
+    return body if status == 200 else None
+
+
+def get_latest_build(gh: str | None, token: str | None, owner: str, repo: str) -> dict | None:
+    """Retorna o build mais recente do Pages (commit e status)."""
+    if gh:
+        proc = run([gh, "api", f"repos/{owner}/{repo}/pages/builds/latest"], check=False)
+        if proc.returncode == 0:
+            try:
+                return json.loads(proc.stdout)
+            except ValueError:
+                return None
+        return None
+    assert token
+    status, body = api_request("GET", f"/repos/{owner}/{repo}/pages/builds/latest", token)
     return body if status == 200 else None
 
 
@@ -355,7 +390,7 @@ def main() -> int:
 
     git = find_git()
     gh = find_gh()
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or gh_token(gh)
     if not git:
         print("ERRO: git não encontrado. O Hermes traz um em %LOCALAPPDATA%\\hermes\\tools\\git-*\\bin\\git.exe.", file=sys.stderr)
         return 1
@@ -428,9 +463,12 @@ def main() -> int:
             proc = run([gh, "repo", "create", f"{owner}/{repo}", visibility, "--source", str(site),
                         "--remote", "origin", "--push"], check=False)
             if proc.returncode != 0:
-                # Pode ter criado o repo mas falhado no push; tenta o push manual.
-                push_with_token(git, site, owner, repo, branch, token or "", False) if token else run(
-                    [git, "push", "-u", "origin", branch], cwd=site, check=False)
+                # Pode ter criado o repo mas falhado no push; garante o remote e tenta de novo.
+                ensure_remote(git, site, owner, repo, False)
+                if token:
+                    push_with_token(git, site, owner, repo, branch, token, False)
+                else:
+                    run([git, "push", "-u", "origin", branch], cwd=site, check=True)
         else:
             assert token
             status, body = api_request("POST", "/user/repos", token, {
@@ -445,44 +483,67 @@ def main() -> int:
         if gh:
             run([gh, "repo", "edit", f"{owner}/{repo}", "--visibility", "private" if args.private else "public"],
                 check=False)
-            push_with_token(git, site, owner, repo, branch, token or "", False) if token else run(
-                [git, "push", "-u", "origin", branch], cwd=site, check=False)
-        else:
-            assert token
+        ensure_remote(git, site, owner, repo, False)
+        if token:
             push_with_token(git, site, owner, repo, branch, token, False)
+        else:
+            run([git, "push", "-u", "origin", branch], cwd=site, check=True)
 
     # Ativa o Pages
     pages = enable_pages(gh, token, owner, repo, branch)
     api_url = pages.get("html_url") or base_url
     pages_url = base_url if args.base_url.strip() else api_url
     pages_url = pages_url.rstrip("/") + "/"
+    head = run([git, "rev-parse", "HEAD"], cwd=site, check=False).stdout.strip()
 
     verified = False
+    build_ok = True
+    build: dict = {}
     robots_ok = sitemap_ok = False
     http_status = {"home": None, "robots": None, "sitemap": None}
     if not args.no_wait:
         print("Aguardando o GitHub Pages publicar...")
-        deadline = time.time() + 240
+        deadline = time.time() + 300
         while time.time() < deadline:
-            info = get_pages(gh, token, owner, repo) or {}
-            if info.get("status") == "built":
+            build = get_latest_build(gh, token, owner, repo) or {}
+            commit = build.get("commit") or ""
+            print(f"  build: {build.get('status') or '?'} {commit[:7] or '?'}")
+            if build.get("status") == "built" and (not head or commit.startswith(head[:7])):
                 break
-            time.sleep(8)
-        verified, http_status["home"] = verify_url(pages_url, timeout=120)
-        print(f"Verificação HTTP: {'200 OK' if verified else f'falhou ({http_status['home']})'}")
-        if verified:
-            robots_url = urljoin(pages_url, "robots.txt")
-            sitemap_url = urljoin(pages_url, "sitemap.xml")
-            robots_ok, http_status["robots"] = verify_url(robots_url, timeout=60)
-            sitemap_ok, http_status["sitemap"] = verify_url(sitemap_url, timeout=60)
-            print(f"robots.txt: {'200 OK' if robots_ok else f'falhou ({http_status['robots']})'}")
-            print(f"sitemap.xml: {'200 OK' if sitemap_ok else f'falhou ({http_status['sitemap']})'}")
+            time.sleep(10)
+        build_ok = bool(
+            build.get("status") == "built"
+            and (not head or (build.get("commit") or "").startswith(head[:7]))
+        )
+        if not build_ok:
+            print(
+                f"ERRO: o Pages não publicou o commit {head[:7]} "
+                f"(último build: {(build.get('commit') or '?')[:7]} / {build.get('status') or '?'}). "
+                "Não vou validar o site antigo.",
+                file=sys.stderr,
+            )
+        if build_ok:
+            verified, http_status["home"] = verify_url(pages_url, timeout=120)
+            print(f"Verificação HTTP: {'200 OK' if verified else f'falhou ({http_status['home']})'}")
+            if verified:
+                robots_url = urljoin(pages_url, "robots.txt")
+                sitemap_url = urljoin(pages_url, "sitemap.xml")
+                robots_ok, http_status["robots"] = verify_url(robots_url, timeout=60)
+                sitemap_ok, http_status["sitemap"] = verify_url(sitemap_url, timeout=60)
+                print(f"robots.txt: {'200 OK' if robots_ok else f'falhou ({http_status['robots']})'}")
+                print(f"sitemap.xml: {'200 OK' if sitemap_ok else f'falhou ({http_status['sitemap']})'}")
 
     result = {
         "repo": f"{owner}/{repo}",
         "repo_url": repo_url,
         "pages_url": pages_url,
         "branch": branch,
+        "commit": head,
+        "build": {
+            "commit": build.get("commit"),
+            "status": build.get("status"),
+            "ok": build_ok,
+        },
         "seo": {
             "base_url": base_url,
             "pages_indexable": seo["pages"],
@@ -490,12 +551,16 @@ def main() -> int:
             "robots": seo["robots"],
             "sitemap": seo["sitemap"],
         },
-        "status": "published" if verified else ("published_unverified" if not args.no_wait else "published_no_wait"),
+        "status": "published" if verified else (
+            "published_no_wait" if args.no_wait
+            else ("publish_failed" if not build_ok else "published_unverified")
+        ),
         "verified_http_200": verified,
         "verified": {
             "home": verified,
             "robots": robots_ok,
             "sitemap": sitemap_ok,
+            "commit": build_ok,
             "status": http_status,
         },
         "created_at": datetime.now(timezone.utc).isoformat(),

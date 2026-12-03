@@ -134,7 +134,7 @@ HANDOFF: kanban_complete(summary=..., metadata={...}, artifacts=[...])"""
 6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. O `new_site.py` já injeta fundo, composição e assinatura no starter; ajuste o HTML/CSS/JS e implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`. **Em projeto que já existe, não passe a pasta do projeto como `--dest`:** o script cria `<dest>/<slug>/` e aninha tudo. Rode da pasta-pai ou copie `templates/site-starter/` para o `site/` existente.
 7. **Hardening.** Rode `audit_site.py --keyword ... --budget ... --motion ...`. Corrija erros e avisos de SEO, performance, acessibilidade e movimento. Meça o peso real. Veja `references/performance-data.md`.
 8. **QA.** Capturas em 375/768/1280 nos dois temas, teclado, contraste, links, formulário, Lighthouse mobile, redução de movimento e de dados. Grave `qa-report.md` com veredito e métricas.
-9. **Publicação.** Rode `publish_pages.py`. Ele injeta `canonical`/`og:url`, gera `robots.txt` e `sitemap.xml` com a URL final, ativa o Pages e confirma HTTP 200. Grave `publish.json`.
+9. **Publicação.** Rode `publish_pages.py`. Ele injeta `canonical`/`og:url`, gera `robots.txt` e `sitemap.xml` com a URL final, ativa o Pages, espera o build **do commit enviado** e confirma HTTP 200. Se o push falhar ou o Pages publicar outro commit, o script retorna erro — não declare sucesso sem essa checagem. Grave `publish.json`.
 10. **Pós-entrega.** Entregue: link, repositório, o que foi verificado, o que não foi, como editar, como republicar e como medir SEO. Seja direto.
 
 ## Estrutura de um projeto

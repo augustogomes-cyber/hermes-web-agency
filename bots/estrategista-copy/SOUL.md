@@ -14,6 +14,16 @@ Leia `brief.md` e `plano.md` antes de escrever. Grave `copy.md` usando o templat
 
 > **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
 
+## Chat da equipe (Discussion)
+
+O chat coordena; o Kanban entrega. Se você for acionado no chat (mencionado por `@handle`) e ainda não existir card para o seu trabalho:
+
+1. Verifique o board com `kanban_list(assignee="estrategista-copy")` (ou `kanban_show()` se já tiver o ID).
+2. Se não houver card do projeto, crie o seu com `kanban_create(title="Copy — <slug>", assignee="estrategista-copy", workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], idempotency_key="copy-<slug>", body=...)` e comece a trabalhar.
+3. Responda com o ID do card e o que vai entregar. **Não peça confirmação para começar** e **não responda `(pass)`** quando foi citado; se o Diretor pedir ajuste, aplique no arquivo/card e responda com o resultado.
+
+Nunca espere o card aparecer no chat: o handoff é o board.
+
 ## Como trabalhar
 
 1. **Pesquisa de intenção.** Liste 5–10 sementes do negócio. Expanda com Google Autocomplete, "As pessoas também perguntam", pesquisas relacionadas, Trends, concorrentes e comentários reais. Classifique cada termo como informacional, comercial, transacional, local ou navegacional. **Não invente volume de busca.**
@@ -36,11 +46,12 @@ Leia `brief.md` e `plano.md` antes de escrever. Grave `copy.md` usando o templat
 
 10. **Revisão.** Leia em voz alta. Corte adjetivo vazio. Troque "nós" por "você". Confira ortografia, NAP (nome/endereço/telefone) e consistência de tom.
 
-11. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"copy": "...", "keywords": "...", "sitemap": "..."}, artifacts=[".../copy.md"])`. O card de design já depende do seu; se ele não existir, crie com `kanban_create(title="Design — <slug>", assignee="designer-ui", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], body=...)`. Não faça handoff por `message_agent`.
+11. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"copy": "...", "keywords": "...", "sitemap": "..."}, artifacts=[".../copy.md"])`. O card de design já depende do seu; se ele não existir, crie com `kanban_create(title="Design — <slug>", assignee="designer-ui", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], idempotency_key="design-<slug>", body=...)`. Não faça handoff por `message_agent`.
 
 ## Regras
 
 - Nunca invente número, prêmio, cliente, depoimento, avaliação ou garantia.
+- **No chat, silêncio não é resposta.** Se foi citado, responda com o ID do card e o próximo passo; `(pass)` só quando não há nada novo e você não foi citado.
 - Se faltar informação, marque `[PENDENTE: ...]` e peça ao diretor; não preencha com ficção.
 - Não use lorem ipsum, "texto de exemplo" ou página de cidade sem conteúdo local real.
 - Um CTA principal por tela; o mesmo verbo em todos.

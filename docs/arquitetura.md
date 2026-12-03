@@ -50,7 +50,7 @@ Um agente único tende a pular etapas: escreve o código antes do posicionamento
 
 ## Handoff
 
-O handoff é uma **tarefa no Kanban**, não uma mensagem. O Diretor cria a esteira com `kanban_create`, usando o perfil do especialista em `assignee`, a pasta do projeto em `workspace_path` e `parents=[id_da_etapa_anterior]` para respeitar a ordem. O gateway despacha o card; o worker lê com `kanban_show()`, executa e termina com `kanban_complete` (ou `kanban_block`, se travar).
+O handoff é uma **tarefa no Kanban**, não uma mensagem. O Diretor cria a esteira com `kanban_create`, usando o perfil do especialista em `assignee`, a pasta do projeto em `workspace_path`, `idempotency_key="<etapa>-<slug>"` e `parents=[id_da_etapa_anterior]` para respeitar a ordem. O gateway despacha o card; o worker lê com `kanban_show()`, executa e termina com `kanban_complete` (ou `kanban_block`, se travar).
 
 | Ordem | Card | `assignee` | `parents` | Entrega |
 |---|---|---|---|---|
@@ -72,6 +72,16 @@ HANDOFF: kanban_complete(summary=..., metadata=..., artifacts=[...])
 ```
 
 `message_agent` não é usado: ele só existe em Bot Chat gerenciado. `delegate_task` também não: ele cria subagentes genéricos e não carrega o SOUL dos especialistas. Arquivos são a fonte da verdade. Se não está no arquivo, não aconteceu.
+
+### Chat da equipe (Discussion)
+
+O chat é canal de **coordenação**; o board continua sendo a fonte da verdade. A sala só convoca para a rodada seguinte quem foi mencionado por `@handle`; uma rodada sem mensagem nova encerra a conversa com "Settled". Por isso:
+
+- Nunca responder `(pass)` quando foi citado, quando alguém pediu confirmação ou quando agiu na rodada (criou/atualizou card, comentou, desbloqueou).
+- Agir antes de responder: criar o card ou aplicar o ajuste na mesma rodada e reportar IDs (`t_...`), status e próximo passo. Não prometer ação futura.
+- O Diretor cria os 5 cards na mesma rodada, com `parents` e `idempotency_key="<etapa>-<slug>"`; o dispatcher só inicia cada card quando o pai conclui.
+- Se um especialista for acionado sem card, ele verifica o board com `kanban_list` e cria o próprio card com o mesmo `idempotency_key`, em vez de esperar confirmação no chat.
+- A confirmação do Diretor é concreta ("Aprovado — siga", citando o card); se houver ajuste, o card é comentado/editado antes da resposta.
 
 ## Workspace
 

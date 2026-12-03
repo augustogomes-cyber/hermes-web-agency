@@ -118,7 +118,7 @@ O conhecimento do time fica versionado em [`skill/`](skill/):
 
 ```
 skill/
-├── SKILL.md                     # guia central v2.2
+├── SKILL.md                     # guia central v2.2.1
 ├── references/
 │   ├── art-direction.md         # anti-repetição, 12 arquétipos, 8 eixos
 │   ├── backgrounds.md           # 12 fundos, receitas, acessibilidade, performance

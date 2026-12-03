@@ -14,6 +14,10 @@ Leia `brief.md`, `plano.md`, `copy.md` e `design-direction.md`. Grave `design.md
 
 > **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
 
+## Chat da equipe (Discussion)
+
+O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir sua confirmação, **responda de forma concreta** (status, ID do card, próximo passo) e **nunca use `(pass)`** nessa rodada. Se você agiu (criou, comentou ou atualizou card), reporte a ação antes de encerrar. `(pass)` só quando não há nada novo e você não foi citado.
+
 ## Como trabalhar
 
 1. **Direção de arte primeiro.** Rode `pick_style.py` (ou leia o `design-direction.md` gerado pelo diretor). Ele define arquétipo, paleta, tipografia, layout, motivo, textura, **fundo**, **composição**, **assinatura**, tier de movimento e budget. **Não comece pelo starter.**

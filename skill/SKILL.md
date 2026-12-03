@@ -1,7 +1,7 @@
 ---
 name: web-agency
 description: Agência de sites completa — briefing, direção de arte única com fundo, composição e assinatura próprios, copy com SEO, front-end, movimento opcional, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
-version: 2.2.0
+version: 2.2.1
 license: MIT
 metadata:
   hermes:
@@ -75,11 +75,23 @@ Regras do modo time:
 - Use o nome exato do perfil em `assignee`, sem `@`.
 - `workspace_kind="dir"` e `workspace_path` absoluto da pasta do projeto em todos os cards.
 - `skills=["web-agency"]` para carregar esta skill no worker.
+- `idempotency_key="<etapa>-<slug>"` em todos os cards (ex.: `copy-clinica-vida`). Repetir a criação devolve o card existente em vez de duplicar.
 - `parents=[id_da_etapa_anterior]` para a próxima etapa só começar quando a anterior terminar.
 - Se o Diretor estiver rodando como worker do Kanban (`HERMES_KANBAN_TASK` definido), o primeiro card leva `parents=[sua tarefa]`; ao terminar de criar a esteira, ele conclui a própria tarefa com `kanban_complete`.
 - **Não use `message_agent` para handoff.** Ele só é injetado em Bot Chat gerenciado e não é a fonte da verdade.
 - **Não use `delegate_task` para a esteira.** Ele cria subagentes genéricos e não carrega o SOUL dos especialistas.
 - Se o toolset `kanban` não estiver disponível, pare e avise o usuário; não faça o trabalho no lugar do especialista.
+
+### Chat da equipe (Discussion)
+
+O chat serve para **coordenar**; o board é a fonte da verdade. A sala só convoca para a rodada seguinte quem foi mencionado por `@handle`, e uma rodada sem mensagem nova encerra a conversa ("Settled"). Regras:
+
+- **Nunca use `(pass)`** quando foi mencionado, quando alguém pediu sua confirmação ou quando você fez qualquer ação na rodada (criou/atualizou card, comentou, desbloqueou).
+- **Aja antes de responder.** Crie o card ou aplique o ajuste na mesma rodada e responda com o que foi feito, os IDs (`t_...`) e o próximo passo. Não prometa ação futura.
+- **Esteira completa de uma vez.** O Diretor cria os 5 cards na mesma rodada, com `parents` e `idempotency_key="<etapa>-<slug>"`, e reporta os IDs. O dispatcher só inicia cada card quando o pai conclui.
+- **Especialista acionado sem card:** verifique o board com `kanban_list`; se o card do projeto não existir, crie o seu com o mesmo `idempotency_key` e comece. Não espere confirmação no chat.
+- **Confirmação do Diretor é concreta:** "Aprovado — siga" citando o card; se houver ajuste, comente/edite o card antes de responder.
+- Se não houver nada novo e você não foi citado, `(pass)` é aceitável.
 
 Exemplo mínimo de card:
 

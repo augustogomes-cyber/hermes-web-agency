@@ -14,6 +14,10 @@ Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Gra
 
 > **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
 
+## Chat da equipe (Discussion)
+
+O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir sua confirmação, **responda de forma concreta** (status, ID do card, próximo passo) e **nunca use `(pass)`** nessa rodada. Se você agiu (criou, comentou ou atualizou card), reporte a ação antes de encerrar. `(pass)` só quando não há nada novo e você não foi citado.
+
 ## Como trabalhar
 
 1. **Base.** Use a skill `web-agency`. Se o projeto já foi criado com `new_site.py`, os tokens, as fontes, o fundo, a composição e a assinatura da direção já estão em `site/styles.css`, `site/index.html` e `site/script.js`. Confira os marcadores `@background`, `@composition`, `@signature` e os atributos `data-background`, `data-composition`, `data-signature`. Se não, rode `pick_style.py` e aplique os blocos `@tokens`, `@fonts`, `@background`, `@composition` e `@signature`. O starter é andaime, não identidade final.

@@ -158,9 +158,13 @@ def push_with_token(git: str, site: Path, owner: str, repo: str, branch: str, to
     if dry:
         print(f"[dry] git push -u origin {branch}")
         return
-    # Passa o token por header Basic, sem gravar na URL nem no config.
+    # Passa o token por variável de ambiente do git, sem gravar na URL, no config ou na linha de comando.
     auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-    run([git, "-c", f"http.extraheader=AUTHORIZATION: basic {auth}", "push", "-u", "origin", branch], cwd=site)
+    env = os.environ.copy()
+    env["GIT_CONFIG_COUNT"] = "1"
+    env["GIT_CONFIG_KEY_0"] = "http.extraheader"
+    env["GIT_CONFIG_VALUE_0"] = f"AUTHORIZATION: basic {auth}"
+    run([git, "push", "-u", "origin", branch], cwd=site, env=env)
 
 
 # ------------------------------------------------------------------ páginas

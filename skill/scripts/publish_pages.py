@@ -464,15 +464,23 @@ def main() -> int:
     if not exists:
         if gh:
             visibility = "--private" if args.private else "--public"
-            proc = run([gh, "repo", "create", f"{owner}/{repo}", visibility, "--source", str(site),
-                        "--remote", "origin", "--push"], check=False)
+            # Cria o repositório vazio, sem --source/--remote: o site já pode ter um origin
+            # configurado, e `gh repo create --source ... --remote origin` falharia nesse caso.
+            proc = run([gh, "repo", "create", f"{owner}/{repo}", visibility,
+                        "--description", "Site publicado pela Hermes Web Agency"], check=False)
             if proc.returncode != 0:
-                # Pode ter criado o repo mas falhado no push; garante o remote e tenta de novo.
-                ensure_remote(git, site, owner, repo, False)
-                if token:
-                    push_with_token(git, site, owner, repo, branch, token, False)
-                else:
-                    run([git, "push", "-u", "origin", branch], cwd=site, check=True)
+                # Pode ter sido criado por outra execução; confere antes de desistir.
+                probe = run([gh, "repo", "view", f"{owner}/{repo}", "--json", "name"], check=False)
+                if probe.returncode != 0:
+                    raise RuntimeError(
+                        "não foi possível criar o repositório:\n"
+                        f"{(proc.stderr or proc.stdout)[-1200:]}"
+                    )
+            ensure_remote(git, site, owner, repo, False)
+            if token:
+                push_with_token(git, site, owner, repo, branch, token, False)
+            else:
+                run([git, "push", "-u", "origin", branch], cwd=site, check=True)
         else:
             assert token
             status, body = api_request("POST", "/user/repos", token, {

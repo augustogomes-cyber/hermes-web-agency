@@ -118,11 +118,12 @@ O conhecimento do time fica versionado em [`skill/`](skill/):
 
 ```
 skill/
-├── SKILL.md                     # guia central v2.2.1
+├── SKILL.md                     # guia central v2.3.0
 ├── references/
 │   ├── art-direction.md         # anti-repetição, 12 arquétipos, 8 eixos
 │   ├── backgrounds.md           # 12 fundos, receitas, acessibilidade, performance
 │   ├── motion-tiers.md          # tiers 0–3, fundo por tier, reduced-motion/data, QA
+│   ├── cinematic-3d.md          # scroll moment, storyboard, prompt, receitas, checkpoints
 │   ├── seo-content.md           # keywords, on-page, JSON-LD, SEO local
 │   ├── performance-data.md      # budgets, imagens, fontes, JS, terceiros
 │   ├── design-principles.md     # hierarquia, tipografia, cor, espaço
@@ -133,6 +134,8 @@ skill/
 │   └── qa-checklist.md          # identidade, SEO, performance, movimento
 ├── templates/
 │   ├── brief.md  plano.md  copy.md  design.md  qa-report.md
+│   ├── storyboard.md            # tier 3: 5 cenas, câmera, estados, fallbacks
+│   ├── prompt-3d.md             # tier 3: prompt detalhado estilo Scrolltide
 │   └── site-starter/            # base neutra com @tokens, @fonts, @background, @composition, @signature
 └── scripts/
     ├── pick_style.py            # direção de arte única + motor de variedade
@@ -142,9 +145,12 @@ skill/
     ├── new_site.py              # cria o projeto e injeta a direção
     ├── audit_site.py            # SEO, peso, budget, movimento, links
     ├── screenshot.py            # capturas desktop/mobile, claro/escuro
+    ├── scroll_checkpoints.py    # checkpoints 0–100% em 390/1280 com CDP
     ├── publish_pages.py         # canonical/OG, robots/sitemap, Pages
     └── install_gh.py            # instala o GitHub CLI portátil
 ```
+
+A demo pública do modo **Cinematic 3D** está em [`augustogomes-cyber.github.io/demo-cinematic-3d`](https://augustogomes-cyber.github.io/demo-cinematic-3d/), com código em [`demo-cinematic-3d`](https://github.com/augustogomes-cyber/demo-cinematic-3d).
 
 ## Começar
 

@@ -69,12 +69,32 @@ Teste em 320, 375, 768, 1024, 1280 e 1440 px.
 - [ ] Tier 1: só CSS/IntersectionObserver, sem lib.
 - [ ] Tier 2: no máximo 1 lib leve.
 - [ ] Tier 3: lib após LCP, fallback estático, reduced-data.
+- [ ] Tier 3: `storyboard.md` e `prompt-3d.md` existem e foram seguidos.
 - [ ] Fundo compatível com o tier: estático em 0; CSS lento em 1; canvas/vídeo só em 2/3.
 - [ ] Uma única superfície animada (fundo + assinatura não competem).
 - [ ] Assinatura dentro do tier mínimo (`tilt`/`parallax` só em 2+).
 - [ ] `prefers-reduced-motion` desliga entrada, parallax, marquee e fundo.
 - [ ] Sem scroll hijack, sem autoplay com som, sem animação de 2 s no hover.
 - [ ] 60 fps no celular (ou justificativa).
+
+### 5.1 Tier 3 — Cinematic 3D / scroll-driven
+
+- [ ] Scroll moment definido em uma frase e reconhecível no checkpoint 50% em 3 segundos.
+- [ ] Storyboard de 5 cenas com câmera, estados, copy e fallback por checkpoint.
+- [ ] Fundação estática completa antes da cena; o site funciona sem JS.
+- [ ] Uma cena, um canvas, no máximo duas seções pinadas.
+- [ ] Scroll nativo; nenhum listener de `wheel`/`touchmove`; sem Lenis obrigatório.
+- [ ] Three.js com versão pinada, só o core, sem textura externa/post-processing; ou CSS 3D/SVG/Canvas 2D.
+- [ ] `scroll_checkpoints.py --selector ".cinema" --widths 390 1280` sem issues.
+- [ ] Checkpoints 0/25/50/75/100 capturados e analisados; sem corte, sobreposição ou overflow horizontal.
+- [ ] Texto legível em todos os checkpoints; véu/painel garante contraste.
+- [ ] Console limpo; sem 404 de CDN; sem erro de WebGL.
+- [ ] FPS medido; se headless/SwiftShader, registrar que é piso e não GPU real.
+- [ ] Sem WebGL: pôster CSS e conteúdo completo.
+- [ ] `prefers-reduced-motion`: cena estática, sem canvas/pin, copy em fluxo.
+- [ ] `prefers-reduced-data`/Save-Data: sem Three.js/vídeo; pôster.
+- [ ] LCP fora do canvas; a cena carrega depois do hero.
+- [ ] Peso dentro do budget rico; Three.js core ≤ ~190 KB gzip.
 
 ## 6. Performance e dados
 

@@ -735,12 +735,13 @@ def audit(site: Path, keyword: str = "", budget: str = "padrao", motion: int | N
         for lib in MOTION_LIBS:
             if lib in low:
                 libs.add(lib)
-    inline_all = strip_js_comments(
-        strip_html_comments(
-            " ".join(p.read_text(encoding="utf-8", errors="ignore") for p in html_files)
-        )
-    ).lower()
+    inline_scripts = []
+    for p in html_files:
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        inline_scripts.extend(re.findall(r"<script\b[^>]*>(.*?)</script>", text, flags=re.S | re.I))
+    inline_all = strip_js_comments(strip_html_comments(" ".join(inline_scripts))).lower()
     all_js = (inline_all + " " + js_text).lower()
+    all_js = all_js.replace("prefers-reduced-motion", "")
     for lib in MOTION_LIBS:
         if lib in all_js and ("import(" in all_js or f"{lib}." in all_js):
             libs.add(lib)

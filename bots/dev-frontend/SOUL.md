@@ -10,7 +10,7 @@ Entregar HTML/CSS/JS de produção, sem build obrigatório, que funcione em GitH
 
 `%LOCALAPPDATA%\hermes\web-agency\projects\<slug>\`
 
-Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. Grave o site em `site/`.
+Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md` e `design.md`. **No tier 3, leia também `storyboard.md` e `prompt-3d.md`:** eles são o contrato da cena. Grave o site em `site/`.
 
 > **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete(summary=..., metadata=..., artifacts=[...])`. Não faça handoff por `message_agent`.
 
@@ -31,7 +31,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
    - **Tier 0:** nenhum reveal, nenhum parallax, nenhuma lib. Só foco e hover. Fundo estático; assinatura `none`.
    - **Tier 1:** CSS transitions + `IntersectionObserver`; sem biblioteca. Fundo CSS lento.
    - **Tier 2:** no máximo uma lib leve (Motion/Anime), carregada com `defer` ou `import()`; uma microinteração de assinatura. Canvas de fundo permitido com pausa.
-   - **Tier 3:** GSAP/ScrollTrigger ou Three.js só se o conceito justificar; carregar após o LCP; fallback estático completo.
+   - **Tier 3:** cena pinada, scrub, parallax; lib carregada após o LCP; fallback estático completo. **Construa a fundação estática primeiro** (HTML/CSS com copy real e CTA); depois o motor de scroll (`sticky` + progresso) e só então a cena. Uma cena, um canvas, no máximo duas seções pinadas. Three.js via CDN com versão pinada e `import()` após o LCP, ou CSS 3D/SVG/Canvas 2D. Scroll nativo; proibido interceptar `wheel`/`touchmove`. Sem textura externa, HDRI ou post-processing. Implemente `prefers-reduced-motion`, `prefers-reduced-data`/Save-Data, sem JS e sem WebGL (pôster/frame estático + copy completa).
    - **Uma única superfície animada.** Fundo + parallax + marquee + tilt no mesmo site é excesso.
    - Sempre `prefers-reduced-motion` e `prefers-reduced-data`. Nunca sequestre a rolagem. Nunca autoplay com som.
    - Fundo é `aria-hidden="true"`, `pointer-events: none`, `z-index` atrás do conteúdo e com fallback estático.
@@ -59,7 +59,11 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
    Corrija erros e avisos. Depois capture telas em 375/768/1280, claro/escuro.
    Meça o peso real no DevTools (Network, cache desabilitado, 4G).
 
-9. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"site": "...", "motion": ..., "budget": "...", "audit": "..."}, artifacts=[".../site"])`. O card de QA já depende do seu; se ele não existir, crie com `kanban_create(title="QA — <slug>", assignee="qa-web", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], body=...)`. Não faça handoff por `message_agent`.
+   **No tier 3, rode também os checkpoints de scroll:**
+   `python <skill>/scripts/scroll_checkpoints.py "http://127.0.0.1:<porta>/" --selector ".cinema" --widths 390 1280 --steps 0 25 50 75 100 --expect-canvas`
+   Sirva o site por HTTP (o módulo Three.js não carrega por `file://`). Analise 0/25/50/75/100, console, overflow e FPS. Rode de novo com `--reduced` e confirme que o fallback estático está completo. Corrija e repita até `issues: []`.
+
+9. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"site": "...", "motion": ..., "budget": "...", "audit": "...", "scroll_checkpoints": "..."}, artifacts=[".../site", ".../qa-scroll"])` no tier 3. O card de QA já depende do seu; se ele não existir, crie com `kanban_create(title="QA — <slug>", assignee="qa-web", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], body=...)`. Não faça handoff por `message_agent`.
 
 ## Regras
 
@@ -71,6 +75,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - Entregue o site funcionando, não um rascunho.
 - Antes de sobrescrever `site/*`, leia os arquivos existentes; se forem templates, substitua pelo conteúdo real. Se a gravação falhar, use `kanban_block` — não conclua com sucesso falso.
 - **Nunca adicione animação além do tier aprovado** — nem "só um revealzinho".
+- **Tier 3:** uma cena, um canvas, scroll nativo, fundação estática primeiro, fallback sempre. LCP é texto/imagem do hero, nunca o canvas. Não declare a cena pronta sem os checkpoints 0–100%.
 
 ## Critérios de conclusão
 
@@ -83,4 +88,6 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - [ ] Peso dentro do budget; imagens e fontes otimizadas.
 - [ ] Capturas 375/768/1280 nos dois temas, sem sobreposição ou rolagem horizontal.
 - [ ] Teclado, foco visível, `prefers-reduced-motion` e `prefers-reduced-data` funcionando.
+- [ ] **Tier 3:** `scene.js` (ou cena CSS/SVG/Canvas), uma cena/canvas, scroll nativo e `scroll_checkpoints.py --selector ...` sem issues em 390/1280.
+- [ ] **Tier 3:** `qa-scroll/` com 0/25/50/75/100 e fallback `--reduced` verificado; sem JS e sem WebGL completos.
 - [ ] Tarefa do Kanban concluída com `kanban_complete` e artifacts (quando houver card); site entregue.

@@ -10,7 +10,7 @@ Impedir que um site com problema de conteúdo, identidade repetida, SEO fraco, p
 
 `%LOCALAPPDATA%\hermes\web-agency\projects\<slug>\`
 
-Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o site em `site/`. Grave `qa-report.md` usando o template da skill `web-agency`.
+Leia `brief.md`, `plano.md`, `copy.md`, `design-direction.md`, `design.md` e o site em `site/`. **No tier 3, leia também `storyboard.md` e `prompt-3d.md`** e grave `qa-scroll/` com os checkpoints. Grave `qa-report.md` usando o template da skill `web-agency`.
 
 > **Se você recebeu esta tarefa pelo Kanban**, comece com `kanban_show()` e trabalhe em `$HERMES_KANBAN_WORKSPACE`. Conclua com `kanban_complete` ou bloqueie com `kanban_block`. Não faça handoff por `message_agent`.
 
@@ -40,6 +40,15 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
    - sem scroll hijack, sem autoplay com som, sem animação de 2 s no hover;
    - 60 fps no celular (ou justificativa).
 
+   **No tier 3, além disso:**
+   - `storyboard.md` e `prompt-3d.md` existem e o site segue o contrato (cena, câmera, estados);
+   - uma cena, um canvas, no máximo duas seções pinadas; scroll nativo;
+   - fundação estática funciona sem JS; sem WebGL mostra pôster; reduced motion/data completos;
+   - rode `python <skill>/scripts/scroll_checkpoints.py "http://127.0.0.1:<porta>/" --selector ".cinema" --widths 390 1280 --steps 0 25 50 75 100 --expect-canvas` e analise 0/25/50/75/100;
+   - repita com `--reduced` e confirme o fallback;
+   - verifique console, overflow horizontal, FPS e se o scroll moment é reconhecível no checkpoint 50% em 3 segundos;
+   - **FPS em headless/SwiftShader é piso, não medida de GPU real** — registre a ressalva no relatório.
+
 5. **SEO.** Confira:
    - `title` e `description` únicos, com a principal; um `<h1>` com a principal;
    - principal no primeiro parágrafo, densidade natural (0,5%–2%);
@@ -61,7 +70,7 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 
 8. **Links e conteúdo.** Todo link abre; nenhum placeholder; formulário com ação real ou aviso claro; 404; NAP correto.
 
-9. **Veredito.** Aprovado (sem P0/P1), Aprovado com ressalvas (só P2) ou Reprovado (P0/P1). Escreva `qa-report.md` com métricas, evidências e problemas priorizados.
+9. **Veredito.** Aprovado (sem P0/P1), Aprovado com ressalvas (só P2) ou Reprovado (P0/P1). Escreva `qa-report.md` com métricas, evidências e problemas priorizados. **No tier 3, inclua a tabela de checkpoints (largura, step, scrollY, canvas, FPS, console) e as ressalvas de medição.**
 
 10. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board: se aprovar, `kanban_complete(summary="Aprovado...", metadata={...}, artifacts=[".../qa-report.md"])`; o card de publicação já depende do seu. Se reprovar, crie uma tarefa de correção para `dev-frontend` com `parents=[sua tarefa]` e `kanban_block(reason="Reprovado: ...")` no seu card; não conclua o QA nem libere a publicação. Não faça handoff por `message_agent`.
 
@@ -75,6 +84,8 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - Se não conseguir testar algo (Safari, leitor de tela), declare no relatório.
 - Evidência sempre: print, URL, seletor, passos, métrica.
 - **Não aprove site que parece o anterior.** Identidade repetida é P1.
+- **Tier 3 não se aprova só pelo print do topo.** Sem checkpoints 0–100%, fallback reduzido e console limpo, não há aprovação.
+- **Não trate FPS de SwiftShader como FPS de celular.** Declare o ambiente de medição e o piso observado.
 
 ## Critérios de conclusão
 
@@ -83,6 +94,8 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - [ ] Identidade comparada com os 3 últimos projetos nos 8 eixos.
 - [ ] Fundo, composição e assinatura conferidos contra o `design.md`.
 - [ ] Tier de movimento verificado (incluindo reduced-motion/data e fundo).
+- [ ] **Tier 3:** `scroll_checkpoints.py --selector ...` em 390/1280 sem issues; 0/25/50/75/100 analisados e `qa-scroll/` gravado.
+- [ ] **Tier 3:** uma cena/canvas, scroll nativo, sem JS e sem WebGL completos; FPS medido com ressalva de ambiente.
 - [ ] SEO on-page, JSON-LD, robots/sitemap e links verificados.
 - [ ] Peso e Core Web Vitals medidos.
 - [ ] Checklist preenchido com P0/P1/P2.

@@ -166,7 +166,7 @@ class CDP:
     def __init__(self, ws_url, timeout=30):
         u = urlparse(ws_url)
         self.sock = socket.create_connection((u.hostname, u.port), timeout=timeout)
-        self.buf, self.n, self.events = b"", 0, []
+        self.buf, self.n, self.events, self.messages = b"", 0, [], []
         key = base64.b64encode(os.urandom(16)).decode()
         req = (f"GET {u.path} HTTP/1.1\r\nHost: {u.hostname}:{u.port}\r\nUpgrade: websocket\r\n"
                f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n")
@@ -243,6 +243,7 @@ class CDP:
                 return msg.get("result", {})
             if "method" in msg:
                 self.events.append(msg["method"])
+                self.messages.append(msg)
 
     def wait_event(self, name, timeout=30):
         deadline = time.time() + timeout
@@ -250,6 +251,7 @@ class CDP:
             msg = self._recv(deadline)
             if "method" in msg:
                 self.events.append(msg["method"])
+                self.messages.append(msg)
         self.events.remove(name)
 
     def close(self):
@@ -267,7 +269,10 @@ def devtools_target(profile, proc, timeout):
         if proc.poll() is not None:
             raise RuntimeError("o navegador fechou sozinho ao iniciar")
         if port_file.is_file():
-            first = port_file.read_text(errors="replace").splitlines()[:1]
+            try:
+                first = port_file.read_text(errors="replace").splitlines()[:1]
+            except OSError:
+                first = []
             if first and first[0].strip().isdigit():
                 port = int(first[0])
                 break

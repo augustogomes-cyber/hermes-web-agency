@@ -173,6 +173,20 @@ if (!reduced && !saveData) {
 }
 ```
 
+### Tier 3 na prática (adaptação gratuita do Scrolltide)
+
+O vídeo "3D websites with Claude and Scrolltide" não ensina um efeito: ensina um processo. Na nossa stack, ele vira:
+
+1. **Scroll moment em uma frase:** "Quando o visitante rola, [elemento] [transformação], revelando [mensagem]."
+2. **Storyboard de 5 cenas** em `templates/storyboard.md`, com câmera, estados, copy e fallback por checkpoint.
+3. **Prompt detalhado** em `templates/prompt-3d.md` (papel, produto, direção, cena, restrições, acessibilidade, aceite).
+4. **Fundação estática primeiro:** o site já parece um site sem a cena.
+5. **Receita mais barata que conta a história:** CSS 3D, SVG, Canvas 2D, scroll film ou Three.js CDN.
+6. **Motor de scroll nativo:** `position: sticky` + progresso; nunca sequestrar a rolagem.
+7. **QA por checkpoints:** `scripts/scroll_checkpoints.py --selector ".cinema"` em 390/1280, 0/25/50/75/100.
+
+**Regras:** uma cena, um canvas, no máximo duas seções pinadas; Three.js core com versão pinada, sem textura externa/post-processing; `prefers-reduced-motion`, `prefers-reduced-data`, sem JS e sem WebGL com fallback completo; LCP fora do canvas. O guia completo está em `references/cinematic-3d.md`.
+
 ## 7. Movimento reduzido e economia de dados
 
 Sempre:

@@ -1,7 +1,7 @@
 ---
 name: web-agency
-description: Agência de sites completa — briefing, direção de arte única com fundo, composição e assinatura próprios, copy com SEO, front-end, movimento opcional, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
-version: 2.2.1
+description: Agência de sites completa — briefing, direção de arte única com fundo, composição e assinatura próprios, copy com SEO, front-end, movimento opcional, 3D cinematográfico com scroll, performance com orçamento de dados, QA e publicação grátis no GitHub Pages.
+version: 2.3.0
 license: MIT
 metadata:
   hermes:
@@ -30,10 +30,13 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 | Direção de arte | `python ${HERMES_SKILL_DIR}/scripts/pick_style.py <slug> --avoid-recent <projects> --write design-direction.md` |
 | Auditar | `python ${HERMES_SKILL_DIR}/scripts/audit_site.py <site> --keyword "<termo>" --budget padrao --motion 1` |
 | Capturas | `python ${HERMES_SKILL_DIR}/scripts/screenshot.py index.html --widths 375 768 1280 --both` |
+| Checkpoints 3D | `python ${HERMES_SKILL_DIR}/scripts/scroll_checkpoints.py <site> --selector ".cinema" --widths 390 1280` |
+| Storyboard 3D | `templates/storyboard.md` + `templates/prompt-3d.md` (tier 3) |
 | Publicar | `python ${HERMES_SKILL_DIR}/scripts/publish_pages.py --site <pasta> --repo <nome>` |
 | Delegar (time) | `kanban_create(title, assignee, parents, workspace_kind="dir", workspace_path=<projeto>, skills=["web-agency"], body=<briefing>)` |
 | Stack | HTML + CSS + JavaScript puro, sem build; libs só via CDN quando o tier exigir |
 | Movimento | Tier 0 (sem), 1 (sutil), 2 (expressivo) ou 3 (cinematográfico) — escolhido no briefing |
+| 3D / scroll | Tier 3: uma cena, um canvas, scroll nativo, Three.js CDN ou CSS 3D, fallback obrigatório |
 | Identidade | Arquétipo + paleta + tipografia + layout + motivo + movimento, gerados por `pick_style.py` |
 | Fundo | Uma receita por site (12 opções, tier 0–2); estático ou animado, sempre com fallback |
 | Composição | `split`, `centered`, `asymmetric`, `poster`, `bento` ou `editorial`; muda o esqueleto, não o DOM |
@@ -49,10 +52,10 @@ Fluxo de uma agência digital real para criar sites **com identidade própria**,
 | Bot | Papel | Entrega |
 |---|---|---|
 | `diretor-projeto` | Diretor de Projeto | `brief.md`, `plano.md`, sitemap, prazos, aprovação final |
-| `estrategista-copy` | Estrategista + Copywriter | `copy.md` com posicionamento, mapa de keywords, SEO e textos |
-| `designer-ui` | Designer UI/UX + Motion | `design-direction.md` + `design.md` com tokens, layout, movimento e budget |
-| `dev-frontend` | Desenvolvedor Front-end | site em `site/` (HTML/CSS/JS) com SEO e performance implementados |
-| `qa-web` | QA + Acessibilidade + Performance | `qa-report.md` com veredito e métricas |
+| `estrategista-copy` | Estrategista + Copywriter | `copy.md` com posicionamento, mapa de keywords, SEO e textos (no tier 3, copy por cena) |
+| `designer-ui` | Designer UI/UX + Motion | `design-direction.md` + `design.md`; no tier 3, também `storyboard.md` e `prompt-3d.md` |
+| `dev-frontend` | Desenvolvedor Front-end | site em `site/` (HTML/CSS/JS) com SEO, performance e a cena 3D implementados |
+| `qa-web` | QA + Acessibilidade + Performance | `qa-report.md` + `qa-scroll/` com veredito, métricas e checkpoints |
 | `publicador-pages` | DevOps / Publicação | `publish.json` com repo, URL, SEO e HTTP 200 |
 
 Sem os bots, siga o mesmo pipeline sozinho e escreva os arquivos na mesma ordem. **Se você é o Diretor e os 6 bots estão instalados, o modo solo não se aplica: delegue via Kanban.**
@@ -64,10 +67,13 @@ O handoff do time é uma **tarefa no Kanban**, não uma mensagem. O Diretor cria
 | Ordem | Card | `assignee` | `parents` | Entrega |
 |---|---|---|---|---|
 | 1 | Copy — `<slug>` | `estrategista-copy` | — | `copy.md` |
-| 2 | Design — `<slug>` | `designer-ui` | copy | `design.md` |
-| 3 | Build — `<slug>` | `dev-frontend` | design | `site/` |
-| 4 | QA — `<slug>` | `qa-web` | build | `qa-report.md` |
-| 5 | Publicação — `<slug>` | `publicador-pages` | qa | `publish.json` |
+| 2 | Storyboard 3D — `<slug>` (só tier 3) | `designer-ui` | copy | `storyboard.md` + `prompt-3d.md` |
+| 3 | Design — `<slug>` | `designer-ui` | storyboard (ou copy) | `design.md` |
+| 4 | Build — `<slug>` | `dev-frontend` | design | `site/` |
+| 5 | QA — `<slug>` | `qa-web` | build | `qa-report.md` + `qa-scroll/` |
+| 6 | Publicação — `<slug>` | `publicador-pages` | qa | `publish.json` |
+
+No tier 3, o Diretor cria **6 cards** na mesma rodada; o card de storyboard é obrigatório e usa `idempotency_key="storyboard-<slug>"`. Sem ele, o design e o build de uma cena 3D ficam sem contrato e o QA não tem checkpoints para validar.
 
 Regras do modo time:
 
@@ -122,6 +128,71 @@ HANDOFF: kanban_complete(summary=..., metadata={...}, artifacts=[...])"""
 )
 ```
 
+## Modo Cinematic 3D / scroll-driven
+
+> Adaptação gratuita da lógica de **"3D websites with Claude and Scrolltide"**: prompt detalhado → scroll moment → storyboard → fundação estática → cena → checkpoints. Sem Next.js, Tailwind, Framer Motion, Node ou Vercel. O guia completo está em `references/cinematic-3d.md`; os templates são `templates/storyboard.md` e `templates/prompt-3d.md`.
+
+### Quando usar
+
+- O briefing aprovou **tier 3** ou o usuário pediu explicitamente um site 3D, scroll cinematográfico ou "igual ao vídeo".
+- Existe uma história que o scroll precisa contar. Se o 3D for só decoração, use tier 2 ou uma imagem.
+- O budget **rico** foi aprovado. Se o cliente não aceitar o peso, prefira CSS 3D/SVG (padrão) ou tier 2.
+
+### O scroll moment
+
+O site inteiro gira em torno de **uma transformação**:
+
+> "Quando o visitante rola, **[elemento]** **[transformação]**, revelando **[mensagem]**."
+
+Regras: uma cena principal; 2–4 alturas de viewport; texto legível em qualquer ponto; fallback estático completo; **nunca** sequestrar a rolagem.
+
+### Esteira no Kanban (tier 3)
+
+| Ordem | Card | `assignee` | `parents` | Entrega |
+|---|---|---|---|---|
+| 1 | Copy — `<slug>` | `estrategista-copy` | — | `copy.md` com copy por cena |
+| 2 | Storyboard 3D — `<slug>` | `designer-ui` | copy | `storyboard.md` + `prompt-3d.md` |
+| 3 | Design — `<slug>` | `designer-ui` | storyboard | `design.md` com câmera, estados e fallbacks |
+| 4 | Build — `<slug>` | `dev-frontend` | design | `site/` com a cena implementada |
+| 5 | QA — `<slug>` | `qa-web` | build | `qa-report.md` + `qa-scroll/` |
+| 6 | Publicação — `<slug>` | `publicador-pages` | qa | `publish.json` |
+
+O Diretor cria os **6 cards na mesma rodada**. O storyboard é pai do design; o design é pai do build. `idempotency_key="storyboard-<slug>"`.
+
+### O que cada bot faz
+
+- **Diretor:** escolhe tier 3 no briefing, cria os 6 cards e exige `storyboard.md` antes do design. Na aprovação, confere os checkpoints e o fallback, não só o print do topo.
+- **Estrategista:** escreve a copy por cena (0–15%, 15–35%, 35–60%, 60–85%, 85–100%), uma ideia por cena, com CTA no fim. Sem prova inventada.
+- **Designer:** preenche `storyboard.md` (scroll moment, 5 cenas, câmera, estados, fallbacks, budget) e `prompt-3d.md`. Define a receita (CSS 3D, SVG, Canvas 2D ou Three.js) e não programa o site final.
+- **Dev:** implementa primeiro a **fundação estática** (sem 3D), depois o motor de scroll e a cena. Uma cena, um canvas, no máximo duas seções pinadas. Three.js via CDN com versão pinada e `import()` após o LCP, ou CSS 3D/SVG. Scroll nativo, `prefers-reduced-motion`, `prefers-reduced-data`, sem JS e sem WebGL. Roda `scroll_checkpoints.py`.
+- **QA:** roda `scroll_checkpoints.py --selector ".cinema"` em 390 e 1280, analisa 0/25/50/75/100, console, FPS, overflow e fallbacks. Declara que FPS em headless/SwiftShader é piso, não medida de GPU real.
+- **Publicador:** publica o site estático e verifica HTTP 200; não altera a cena.
+
+### Receitas e limites
+
+| Receita | Quando | Custo |
+|---|---|---|
+| CSS 3D | geometria, camadas, portal tipográfico | 0 KB de lib; 2–8 KB JS |
+| SVG draw | linha, planta, mapa, assinatura | 0–2 KB JS |
+| Canvas 2D | atmosfera, partículas leves | 2–5 KB JS |
+| Scroll film | fotos/ilustrações em camadas | imagens + 1–3 KB JS |
+| Three.js CDN | volume, luz, câmera atravessando | ~150 KB gzip + cena |
+
+Limites do ambiente: sem Node/npm, sem Playwright no Python, sem hospedagem paga. O QA usa Chrome/Edge via CDP (`scripts/scroll_checkpoints.py`), com WebGL por SwiftShader no headless. Three.js só entra se o conceito justificar; o core basta, sem `examples/`, textura externa ou post-processing.
+
+### Critérios de aceite do tier 3
+
+- [ ] `storyboard.md` com scroll moment, 5 cenas, estados de câmera/objeto e fallbacks.
+- [ ] `prompt-3d.md` preenchido e seguido pelo build.
+- [ ] Fundação estática completa antes da cena.
+- [ ] Uma cena, um canvas, no máximo duas seções pinadas.
+- [ ] Scroll nativo; sem `wheel`/`touchmove` interceptado.
+- [ ] `prefers-reduced-motion`, `prefers-reduced-data`, sem JS e sem WebGL testados.
+- [ ] `scroll_checkpoints.py` em 390/1280 sem issues; checkpoints analisados.
+- [ ] Console limpo; sem overflow horizontal; LCP fora do canvas.
+- [ ] Peso dentro do budget rico; Three.js com versão pinada.
+- [ ] Publicado no GitHub Pages com HTTP 200.
+
 ## Pipeline
 
 > **Diretor com o time instalado:** as etapas 3–9 são executadas pelos especialistas via Kanban; o Diretor faz 1–2, cria os cards e acompanha.
@@ -129,11 +200,11 @@ HANDOFF: kanban_complete(summary=..., metadata={...}, artifacts=[...])"""
 1. **Briefing (5–10 min).** Descubra em uma rodada: negócio, público, oferta, tom, páginas, referências, marca, prazo e sucesso. Pergunte também: **nível de movimento** (0–3), **orçamento de dados** (leve/padrão/rico), **prioridade de SEO**, **palavra-chave principal** e **3 adjetivos da marca**. Se o usuário não souber, proponha defaults. Grave `brief.md`.
 2. **Plano.** Posicionamento em uma frase, promessa, provas, objeções, CTA, sitemap, escopo, cronograma e critérios de aceite. Grave `plano.md`. Aprove antes de desenhar.
 3. **Pesquisa e copy.** Expanda palavras-chave por intenção (informacional, comercial, transacional, local), monte o mapa de keywords por página, escreva o texto real e o plano de dados estruturados. Grave `copy.md`. Veja `references/seo-content.md`.
-4. **Direção de arte.** Rode `pick_style.py` para gerar uma direção única (arquétipo, paleta, tipografia, layout, **fundo**, **composição**, **assinatura**, tier de movimento e budget). O script lê os últimos 3 projetos e tenta não repetir. Gere 2–3 opções quando o cliente estiver aberto; escolha uma e registre em `design-direction.md` + `design.md`. Veja `references/art-direction.md` e `references/backgrounds.md`.
-5. **Design.** Refine a direção: tokens OKLCH, escala tipográfica, grid, componentes, estados, coreografia de movimento, fundo/composição/assinatura e orçamento de dados. Se o tier for 0, **não invente animação**: use um fundo estático e assinatura `none`. Grave `design.md`.
-6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. O `new_site.py` já injeta fundo, composição e assinatura no starter; ajuste o HTML/CSS/JS e implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`. **Em projeto que já existe, não passe a pasta do projeto como `--dest`:** o script cria `<dest>/<slug>/` e aninha tudo. Rode da pasta-pai ou copie `templates/site-starter/` para o `site/` existente.
+4. **Direção de arte.** Rode `pick_style.py` para gerar uma direção única (arquétipo, paleta, tipografia, layout, **fundo**, **composição**, **assinatura**, tier de movimento e budget). O script lê os últimos 3 projetos e tenta não repetir. Gere 2–3 opções quando o cliente estiver aberto; escolha uma e registre em `design-direction.md` + `design.md`. Veja `references/art-direction.md` e `references/backgrounds.md`. **Se o tier for 3**, preencha `storyboard.md` e `prompt-3d.md` antes de desenhar a cena.
+5. **Design.** Refine a direção: tokens OKLCH, escala tipográfica, grid, componentes, estados, coreografia de movimento, fundo/composição/assinatura e orçamento de dados. Se o tier for 0, **não invente animação**: use um fundo estático e assinatura `none`. Grave `design.md`. No tier 3, defina câmera, estados 0/25/50/75/100, fallbacks e budget da cena.
+6. **Build.** Implemente mobile-first, semântico e acessível. Use a skill `css-builder` para a base e `popular-web-designs` para vocabulário visual. O `new_site.py` já injeta fundo, composição e assinatura no starter; ajuste o HTML/CSS/JS e implemente o tier de movimento exato, SEO on-page, JSON-LD, imagens responsivas e fontes com `swap`. Grave o site em `site/`. **No tier 3, construa a fundação estática primeiro; a cena entra depois.** Rode `scroll_checkpoints.py --selector ".cinema"` e ajuste. **Em projeto que já existe, não passe a pasta do projeto como `--dest`:** o script cria `<dest>/<slug>/` e aninha tudo. Rode da pasta-pai ou copie `templates/site-starter/` para o `site/` existente.
 7. **Hardening.** Rode `audit_site.py --keyword ... --budget ... --motion ...`. Corrija erros e avisos de SEO, performance, acessibilidade e movimento. Meça o peso real. Veja `references/performance-data.md`.
-8. **QA.** Capturas em 375/768/1280 nos dois temas, teclado, contraste, links, formulário, Lighthouse mobile, redução de movimento e de dados. Grave `qa-report.md` com veredito e métricas.
+8. **QA.** Capturas em 375/768/1280 nos dois temas, teclado, contraste, links, formulário, Lighthouse mobile, redução de movimento e de dados. No tier 3, rode também `scroll_checkpoints.py` em 390/1280 e analise os checkpoints 0–100%, console, FPS e overflow. Grave `qa-report.md` com veredito e métricas.
 9. **Publicação.** Rode `publish_pages.py`. Ele injeta `canonical`/`og:url`, gera `robots.txt` e `sitemap.xml` com a URL final, ativa o Pages, espera o build **do commit enviado** e confirma HTTP 200. Se o push falhar ou o Pages publicar outro commit, o script retorna erro — não declare sucesso sem essa checagem. Grave `publish.json`.
 10. **Pós-entrega.** Entregue: link, repositório, o que foi verificado, o que não foi, como editar, como republicar e como medir SEO. Seja direto.
 
@@ -146,14 +217,18 @@ projects/<slug>/
   copy.md               # mapa de keywords + texto real + schema
   design-direction.md   # direção gerada (arquétipo, paleta, tipo, fundo, composição, assinatura, motion)
   design.md             # decisões refinadas, tokens, budget
+  storyboard.md         # tier 3: scroll moment, 5 cenas, câmera, estados, fallbacks
+  prompt-3d.md          # tier 3: prompt detalhado usado no build
   .style.json           # eixos usados pelo motor de variedade
   site/
     index.html
     styles.css
     script.js
+    scene.js            # tier 3: cena Three.js/Canvas (opcional)
     assets/             # imagens otimizadas, fontes locais, ícones
     .nojekyll           # impede o Jekyll de ignorar arquivos com _
     404.html            # opcional, recomendado
+  qa-scroll/            # tier 3: capturas 0/25/50/75/100 em 390/1280
   qa-report.md
   publish.json
 ```
@@ -162,6 +237,7 @@ projects/<slug>/
 
 - **Base:** HTML5, CSS moderno (`@layer`, `clamp`, grid, container queries) e JavaScript puro.
 - **Animações:** CSS transitions/scroll-driven, View Transitions; Motion/Anime/GSAP/Lenis/Three via CDN só no tier que justificar.
+- **3D:** CSS 3D, SVG, Canvas 2D ou Three.js via CDN; uma cena, um canvas, sem textura externa e com fallback estático.
 - **Fontes:** Google Fonts, Fontshare, fontes variáveis; sempre `font-display: swap`, no máximo 2 famílias.
 - **Imagens:** Unsplash, Pexels, Pixabay, Openverse; comprima com Squoosh/cwebp/avifenc.
 - **Ícones:** Lucide, Phosphor, Heroicons, Tabler (todos livres).
@@ -182,6 +258,10 @@ Detalhes e links em `references/free-resources.md`.
 | `references/art-direction.md` | Não repetir identidade; 12 arquétipos; eixos de personalização |
 | `references/backgrounds.md` | Catálogo de 12 fundos, receitas CSS/JS, acessibilidade e performance |
 | `references/motion-tiers.md` | Escolher e implementar tier 0–3; reduced-motion/data |
+| `references/cinematic-3d.md` | Modo Cinematic 3D: scroll moment, storyboard, prompt, receitas, checkpoints |
+| `templates/storyboard.md` | Contrato da cena: 5 cenas, câmera, estados, fallbacks |
+| `templates/prompt-3d.md` | Prompt detalhado estilo Scrolltide adaptado à stack estática |
+| `scripts/scroll_checkpoints.py` | Checkpoints 0–100% em 390/1280 com Chrome CDP, console e FPS |
 | `references/seo-content.md` | Pesquisa de keywords, on-page, JSON-LD, SEO local |
 | `references/performance-data.md` | Budgets, imagens, fontes, JS, economia de dados |
 | `references/design-principles.md` | Hierarquia, tipografia, cor, espaço |
@@ -198,6 +278,8 @@ Detalhes e links em `references/free-resources.md`.
 - **Não repita o último site.** Compare com os 3 projetos anteriores; mude pelo menos 4 dos 8 eixos.
 - **Fundo não é papel de parede.** Uma superfície animada, contraste garantido, fallback estático e `aria-hidden="true"`.
 - **Movimento é opção.** Tier 0 é uma escolha válida e muitas vezes a melhor. Nunca anime por hábito.
+- **3D é narrativa, não decoração.** Uma cena que conta a história; se não conta, use tier 2 ou uma imagem.
+- **Uma cena, um canvas, fallback sempre.** Sem WebGL, sem JS ou com movimento reduzido, o conteúdo e o CTA continuam.
 - **Conteúdo antes de layout.** Sem copy real, o site vira template vazio.
 - **SEO começa na intenção.** Uma página, uma intenção; keyword no título, H1 e primeiro parágrafo, sem stuffing.
 - **Performance é design.** Budget definido antes do build; imagem, fonte e JS pesam.
@@ -225,6 +307,12 @@ Detalhes e links em `references/free-resources.md`.
 - **JSON-LD com avaliação inventada.** Não invente `aggregateRating`.
 - **Budget estourado no hero.** O hero não pode consumir mais de 40% das imagens.
 - **Fonte com 6 pesos.** No máximo 2 famílias e 3–4 pesos.
+- **Scroll hijack.** Nunca intercepte `wheel`/`touchmove`; use scroll nativo + `position: sticky`.
+- **Dez seções pinadas.** Uma cena principal; o resto é conteúdo. Mais que duas seções pinadas vira parque de diversões.
+- **Textura 4K, HDRI ou post-processing.** Three.js core, geometria procedural e luz simples bastam.
+- **Canvas atrás do LCP.** O hero é texto/imagem; a cena carrega depois do LCP.
+- **Cena sem fallback.** Sem WebGL, sem JS ou com `prefers-reduced-data`, a página precisa continuar completa.
+- **FPS de headless como verdade absoluta.** SwiftShader é um piso; declare a ressalva no QA.
 
 ## Verification
 
@@ -234,6 +322,11 @@ Detalhes e links em `references/free-resources.md`.
 - [ ] `<html>` declara `data-background`, `data-composition` e `data-signature`; os blocos `@background`, `@composition` e `@signature` foram preenchidos
 - [ ] Fundo tem fallback estático e não prejudica o contraste; uma única superfície animada
 - [ ] Tier de movimento declarado no `<html data-motion="...">` e implementado exatamente
+- [ ] Tier 3: `storyboard.md` e `prompt-3d.md` existem, com scroll moment, 5 cenas e fallbacks
+- [ ] Tier 3: uma cena/canvas, scroll nativo, sem hijack; fundação estática funciona sem JS
+- [ ] Tier 3: `scroll_checkpoints.py --selector ...` sem issues em 390/1280; 0–100% analisados
+- [ ] Tier 3: sem WebGL, reduced motion e reduced data mantêm conteúdo e CTA completos
+- [ ] Tier 3: LCP fora do canvas; FPS medido (headless/SwiftShader é piso, não GPU real)
 - [ ] `audit_site.py --keyword ... --budget ... --motion ...` sem erros; avisos corrigidos ou justificados
 - [ ] Capturas em 375, 768 e 1280 px, claro e escuro, analisadas
 - [ ] Teclado: Tab percorre tudo, foco visível, ordem lógica

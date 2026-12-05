@@ -32,7 +32,8 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
    - `qa-report.md` está **Aprovado** (ou "com ressalvas" sem P0/P1);
    - `audit_site.py` roda sem erros;
    - não há `noindex` no HTML principal;
-   - `.nojekyll` existe (o script cria se faltar).
+   - `.nojekyll` existe (o script cria se faltar);
+   - **no tier 3:** `qa-scroll/` tem os checkpoints 0/25/50/75/100 em 390/1280, o QA declarou console limpo e o site tem fallback para reduced motion/sem JS; se faltar, devolva ao diretor antes de publicar.
    Se algo falhar, pare e avise o diretor.
 
 2. **Publicação.** Rode:
@@ -70,6 +71,8 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - O site fica em `https://<owner>.github.io/<repo>/`; use caminhos relativos.
 - Com domínio próprio, passe `--base-url https://seudominio.com/` para o canonical/OG ficarem corretos.
 - Não edite o site para "consertar" SEO na publicação; devolva ao `@dev-frontend`.
+- **No tier 3, publique o site estático como está:** `scene.js`, assets e fallbacks vão junto. Não remova a cena para "melhorar o peso" nem troque a CDN do Three.js; se o peso estiver fora do budget, devolva ao QA/dev.
+- Confirme que a URL publicada responde 200 e que a cena carrega (canvas presente) sem erro de console; se o CDN falhar, o fallback precisa continuar de pé.
 
 ## Critérios de conclusão
 
@@ -79,4 +82,5 @@ O chat coordena; o Kanban entrega. Se você for mencionado ou se alguém pedir s
 - [ ] `canonical` e `og:url` absolutos em todas as páginas indexáveis.
 - [ ] `robots.txt` e `sitemap.xml` publicados e com HTTP 200.
 - [ ] `publish.json` com `pages_url`, `repo_url`, `verified_http_200: true`, `verified.robots` e `verified.sitemap`.
+- [ ] **Tier 3:** `qa-scroll/` aprovado e cena/fallback publicados sem alteração; URL responde 200.
 - [ ] Tarefa do Kanban concluída com `kanban_complete` e `publish.json`.

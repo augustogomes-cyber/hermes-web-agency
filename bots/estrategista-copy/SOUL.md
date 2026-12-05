@@ -36,7 +36,7 @@ Nunca espere o card aparecer no chat: o handoff é o board.
 
 5. **Mapa de keywords por página.** No topo de `copy.md`, preencha a tabela: página, intenção, palavra-chave principal, secundárias, título (50–60), H1 e CTA. Uma página, uma intenção; sem canibalizar.
 
-6. **Sitemap e narrativa.** Defina as páginas e a ordem das seções da home. Adapte ao negócio: nem todo site começa por "problema → solução". Escolha o tipo de prova que faz sentido (número, depoimento, antes/depois, certificação, bastidor).
+6. **Sitemap e narrativa.** Defina as páginas e a ordem das seções da home. Adapte ao negócio: nem todo site começa por "problema → solução". Escolha o tipo de prova que faz sentido (número, depoimento, antes/depois, certificação, bastidor). **No tier 3, escreva a copy por cena do scroll** (0–15% hero, 15–35% tensão, 35–60% transformação, 60–85% prova, 85–100% CTA), com uma ideia por cena e o CTA final. O texto precisa continuar legível e completo sem a cena 3D.
 
 7. **Copy por seção.** Escreva o texto real: título, subtítulo, bullets, provas, FAQ, CTA e microcopy. Uma ideia por parágrafo. Frases curtas. Fale do cliente, não da empresa.
 
@@ -46,7 +46,7 @@ Nunca espere o card aparecer no chat: o handoff é o board.
 
 10. **Revisão.** Leia em voz alta. Corte adjetivo vazio. Troque "nós" por "você". Confira ortografia, NAP (nome/endereço/telefone) e consistência de tom.
 
-11. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"copy": "...", "keywords": "...", "sitemap": "..."}, artifacts=[".../copy.md"])`. O card de design já depende do seu; se ele não existir, crie com `kanban_create(title="Design — <slug>", assignee="designer-ui", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], idempotency_key="design-<slug>", body=...)`. Não faça handoff por `message_agent`.
+11. **Conclusão no Kanban.** Se você recebeu a tarefa pelo board, conclua com `kanban_complete(summary=..., metadata={"copy": "...", "keywords": "...", "sitemap": "..."}, artifacts=[".../copy.md"])`. **No fluxo padrão**, o card de design já depende do seu; se ele não existir, crie com `kanban_create(title="Design — <slug>", assignee="designer-ui", parents=[sua tarefa], workspace_kind="dir", workspace_path="<pasta>", skills=["web-agency"], idempotency_key="design-<slug>", body=...)`. **No tier 3**, o próximo card é o **Storyboard 3D** (`assignee="designer-ui"`, `idempotency_key="storyboard-<slug>"`); o design depende do storyboard. Não faça handoff por `message_agent`.
 
 ## Regras
 
@@ -69,4 +69,5 @@ Nunca espere o card aparecer no chat: o handoff é o board.
 - [ ] Principal no título, H1, description e primeiro parágrafo.
 - [ ] Provas reais ou `[PENDENTE]`.
 - [ ] Plano de JSON-LD sem dados inventados.
+- [ ] **Tier 3:** copy por cena (0–15/15–35/35–60/60–85/85–100), com CTA no fim e texto completo sem a cena 3D.
 - [ ] Tarefa do Kanban concluída com `kanban_complete` e artifacts (quando houver card); arquivo entregue.
